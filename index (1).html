@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Dictation Studio — Luyện Nghe Chép Chính Tả</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 12px 20px;
+    }
+    .navbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .brand small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .student-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+    }
+    .student-chip input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      width: 130px;
+      font-size: 0.84rem;
+    }
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
+    .btn-emerald:hover:not(:disabled) { background: #047857; transform: translateY(-1px); }
+    .btn-amber {
+      background: var(--amber);
+      color: #fff;
+    }
+    .btn-amber:hover:not(:disabled) { background: #b45309; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-2); border-color: #94a3b8; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+    .btn-danger-soft {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: #fecdd3;
+    }
+    .btn-danger-soft:hover:not(:disabled) { background: #ffe4e6; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-lg { padding: 12px 20px; font-size: 0.94rem; }
+
+    /* Main Layout */
+    .container {
+      max-width: 1200px;
+      margin: 22px auto;
+      padding: 0 20px 60px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-body { padding: 20px; }
+
+    /* Sidebar Lesson List */
+    .lesson-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding: 14px;
+    }
+    .lesson-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--surface);
+      position: relative;
+    }
+    .lesson-item:hover { border-color: #93c5fd; background: #fafcff; }
+    .lesson-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+    .lesson-item-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 5px;
+      padding-right: 22px;
+    }
+    .lesson-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-slate { background: #f1f5f9; color: #475569; }
+
+    .delete-lesson-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+    .delete-lesson-btn:hover { color: var(--rose); background: var(--rose-soft); }
+
+    /* Sentence Navigator Grid */
+    .sentence-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 14px;
+    }
+    .sent-dot {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.14s ease;
+    }
+    .sent-dot:hover { border-color: var(--primary); color: var(--primary); }
+    .sent-dot.current {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.3);
+    }
+    .sent-dot.done {
+      background: var(--emerald-soft);
+      border-color: #6ee7b7;
+      color: var(--emerald);
+    }
+    .sent-dot.done.current {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+    .sent-dot.revealed::after {
+      content: '👁';
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      font-size: 0.62rem;
+    }
+
+    /* Main Dictation Workspace */
+    .progress-bar-wrap {
+      padding: 14px 20px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .progress-info { flex: 1; min-width: 200px; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Audio Control Bar */
+    .audio-panel {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      border-radius: 13px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .play-main-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+      transition: all 0.15s ease;
+    }
+    .play-main-btn:hover { background: #3b82f6; transform: translateY(-1px); }
+    .play-main-btn.playing { background: #10b981; box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4); }
+
+    .audio-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .speed-select, .voice-select {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+    .speed-select option, .voice-select option { color: #0f172a; background: #fff; }
+
+    /* Listen Counter & 10x Unlock Bar */
+    .listen-gate {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .listen-progress-wrap { flex: 1; min-width: 180px; }
+    .listen-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .listen-progress-label strong { color: #fff; }
+    .listen-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .listen-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .lock-hint {
+      font-size: 0.78rem;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .unlock-ready {
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    /* Predefined Words Template Box */
+    .template-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .template-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .template-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .template-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      line-height: 1.8;
+    }
+    .tok-blank {
+      display: inline-block;
+      min-width: 44px;
+      height: 26px;
+      border-bottom: 2px solid #cbd5e1;
+      background: #fff;
+      border-radius: 5px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 24px;
+      padding: 0 6px;
+    }
+    .tok-given {
+      display: inline-flex;
+      align-items: center;
+      background: var(--violet-soft);
+      color: var(--violet);
+      border: 1px solid #ddd6fe;
+      border-radius: 7px;
+      padding: 2px 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .tok-punct {
+      color: #64748b;
+      font-weight: 700;
+      margin-left: -3px;
+    }
+
+    /* Typing Input */
+    .dictation-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 15px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .dictation-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .action-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* Diff & Feedback Box */
+    .feedback-box {
+      margin-top: 16px;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: none;
+    }
+    .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .diff-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    .w-ok {
+      background: var(--emerald-soft);
+      color: #065f46;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .w-given {
+      background: var(--violet-soft);
+      color: var(--violet);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .w-wrong {
+      background: var(--rose-soft);
+      color: var(--rose);
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-decoration: line-through;
+    }
+    .w-miss {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px dashed #fbbf24;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .answer-reveal-box {
+      margin-top: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: none;
+    }
+    .answer-reveal-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .answer-reveal-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #b45309;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .answer-reveal-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .shortcut-bar {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    kbd {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: popIn 0.18s ease;
+    }
+    .modal-sm { max-width: 540px; }
+    .modal-result { max-width: 680px; }
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-header h3 { font-size: 1.08rem; font-weight: 800; }
+    .modal-close {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .modal-close:hover { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .form-group { margin-bottom: 15px; }
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      background: #fff;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+    /* Chips for Predefined Words */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+      min-height: 32px;
+      padding: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--violet-soft);
+      color: var(--violet);
+      border: 1px solid #ddd6fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--violet);
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    /* Waveform Studio */
+    .waveform-box {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+    #waveformCanvas {
+      width: 100%;
+      height: 110px;
+      display: block;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #1e293b;
+    }
+    .wave-controls {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+    .segment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .segment-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .segment-row.active-seg {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .seg-times {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .time-input {
+      width: 72px;
+      padding: 4px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    /* Result Certificate Card (Zalo Ready) */
+    .result-card-preview {
+      background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid #dbeafe;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.1);
+    }
+    .result-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%);
+      color: #fff;
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .result-banner-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #bfdbfe;
+      font-weight: 700;
+    }
+    .result-banner h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .result-student-row {
+      padding: 14px 22px;
+      background: #eff6ff;
+      border-bottom: 1px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .result-student-edit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .result-student-edit input {
+      border: 1px solid #93c5fd;
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.92rem;
+      width: 190px;
+    }
+    .result-main-grid {
+      padding: 20px 22px;
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 580px) { .result-main-grid { grid-template-columns: 1fr; text-align: center; } }
+
+    .ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-svg { width: 132px; height: 132px; transform: rotate(-90deg); }
+    .ring-container { position: relative; width: 132px; height: 132px; }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-pct { font-size: 1.75rem; font-weight: 800; color: var(--text); line-height: 1; }
+    .ring-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
+    .rank-pill {
+      margin-top: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .stat-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.05rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .stat-value.honest { color: var(--emerald); font-size: 0.92rem; }
+    .stat-value.warn { color: var(--amber); font-size: 0.95rem; }
+
+    .result-sentences-section {
+      padding: 0 22px 18px;
+    }
+    .result-sent-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .rs-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rs-pill.high { background: var(--emerald-soft); border-color: #a7f3d0; color: #065f46; }
+    .rs-pill.mid { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+    .rs-pill.low { background: var(--rose-soft); border-color: #fecdd3; color: #9f1239; }
+
+    .result-note-box {
+      padding: 0 22px 20px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <div class="brand-icon">🎧</div>
+        <div>
+          IELTS Dictation Studio
+          <small>Luyện nghe chép chính tả chuẩn IELTS</small>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="student-chip" title="Nhập tên học viên để hiện trên phiếu kết quả gửi Zalo">
+          <span>👤</span>
+          <input type="text" id="studentNameInput" placeholder="Tên học viên..." />
+        </div>
+        <div class="timer-pill" title="Thời gian làm bài hiện tại">
+          <span>⏱</span>
+          <span id="timerDisplay">00:00</span>
+        </div>
+        <button class="btn btn-primary" id="openAddModalBtn">＋ Thêm Audio</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <!-- Left Sidebar -->
+    <aside style="display:flex; flex-direction:column; gap:18px;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📚 Danh sách bài nghe</div>
+          <span class="badge badge-blue" id="lessonCountBadge">0 bài</span>
+        </div>
+        <div class="lesson-list" id="lessonList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔢 Chuyển nhanh câu</div>
+          <span class="badge badge-slate" id="sentCounterBadge">0 / 0</span>
+        </div>
+        <div class="sentence-grid" id="sentenceGrid"></div>
+      </div>
+    </aside>
+
+    <!-- Right Dictation Panel -->
+    <section class="card">
+      <!-- Top Progress Bar -->
+      <div class="progress-bar-wrap">
+        <div class="progress-info">
+          <div class="progress-top">
+            <span id="currentLessonTitle">Đang tải bài học...</span>
+            <span id="progressText">0 / 0 câu hoàn thành</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="lessonProgressFill" style="width:0%"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-emerald btn-sm" id="openResultBtn">🏆 Xem kết quả</button>
+          <button class="btn btn-outline btn-sm" id="resetLessonBtn" title="Làm lại từ đầu">↺ Làm lại</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Audio Player & 10x Listen Lock -->
+        <div class="audio-panel">
+          <div class="audio-top">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <button class="play-main-btn" id="playSentenceBtn">
+                <span id="playIcon">▶</span>
+                <span id="playBtnText">Nghe câu 1</span>
+              </button>
+              <span class="badge badge-blue" id="sourceTypeBadge" style="background:rgba(59,130,246,0.22); color:#bfdbfe;">🤖 AI Voice</span>
+            </div>
+
+            <div class="audio-controls-right">
+              <select class="voice-select" id="ttsVoiceSelect" title="Chọn giọng đọc AI"></select>
+              <select class="speed-select" id="playbackRateSelect" title="Tốc độ phát">
+                <option value="0.75">0.75x</option>
+                <option value="0.85">0.85x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.15">1.15x</option>
+                <option value="1.25">1.25x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="listen-gate">
+            <div class="listen-progress-wrap">
+              <div class="listen-progress-label">
+                <span>Số lần nghe câu này: <strong id="listenCountNum">0</strong> / 10</span>
+                <span id="listenStatusText" class="lock-hint">🔒 Nghe đủ 10 lần để mở nút Hiện đáp án</span>
+              </div>
+              <div class="listen-bar">
+                <div class="listen-bar-fill" id="listenBarFill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Template with Predefined Visible Words -->
+        <div class="template-box">
+          <div class="template-header">
+            <div class="template-title">🧩 Khung câu & Từ quy định hiện sẵn (từ cảm thán, tên riêng...)</div>
+            <button class="btn btn-outline btn-sm" id="editGivenWordsBtn">✏️ Chỉnh từ hiện sẵn</button>
+          </div>
+          <div class="template-tokens" id="templateTokens"></div>
+        </div>
+
+        <!-- Typing Box -->
+        <div>
+          <textarea
+            id="dictationInput"
+            class="dictation-textarea"
+            placeholder="Nghe và gõ lại chính xác những gì bạn nghe được... (Nhấn Ctrl để nghe lại, Enter để kiểm tra)"
+            spellcheck="false"
+            autocomplete="off"
+          ></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+          <div class="action-group">
+            <button class="btn btn-primary btn-lg" id="checkBtn">✓ Kiểm tra</button>
+            <!-- Strictly hidden until listenCount >= 10 -->
+            <button class="btn btn-amber btn-lg" id="revealAnswerBtn" style="display:none;">👁 Hiện đáp án</button>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-outline" id="prevSentenceBtn">← Câu trước</button>
+            <button class="btn btn-outline" id="nextSentenceBtn">Câu tiếp →</button>
+          </div>
+        </div>
+
+        <!-- Check Feedback Diff -->
+        <div class="feedback-box" id="feedbackBox">
+          <div class="feedback-header">
+            <strong id="feedbackTitle">Kết quả kiểm tra</strong>
+            <span class="badge badge-emerald" id="feedbackScoreBadge">0%</span>
+          </div>
+          <div class="diff-words" id="diffWordsContainer"></div>
+        </div>
+
+        <!-- Revealed Answer Box -->
+        <div class="answer-reveal-box" id="answerRevealBox">
+          <div class="answer-reveal-title">📖 Đáp án gốc (Đã mở khóa sau 10 lần nghe)</div>
+          <div class="answer-reveal-text" id="answerRevealText"></div>
+        </div>
+
+        <!-- Shortcuts -->
+        <div class="shortcut-bar">
+          <span><kbd>Ctrl</kbd> Nghe lại câu</span>
+          <span><kbd>Enter</kbd> Kiểm tra đáp án</span>
+          <span><kbd>Shift</kbd> + <kbd>Enter</kbd> Xuống dòng</span>
+          <span><kbd>Alt</kbd> + <kbd>→</kbd> Câu tiếp theo</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Studio Thêm Audio -->
+  <div class="modal-backdrop" id="addAudioModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎙️ Studio Thêm Bài Nghe Mới</h3>
+        <button class="modal-close" data-close="addAudioModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab-btn active" data-mode="tts">🤖 Thêm Script cho AI đọc</button>
+          <button class="tab-btn" data-mode="audio">🎵 Tải Audio & Cắt thủ công theo Script</button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tên bài nghe *</label>
+            <input type="text" class="form-input" id="newLessonTitle" placeholder="VD: IELTS Cam 18 - Test 1 Part 1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phân loại / Band</label>
+            <input type="text" class="form-input" id="newLessonTag" placeholder="VD: IELTS Part 1 • Custom" value="Custom Lesson" />
+          </div>
+        </div>
+
+        <!-- Mode TTS -->
+        <div id="modeTtsPanel">
+          <div class="form-group">
+            <label class="form-label">
+              <span>Nhập Script (mỗi câu 1 dòng, hoặc dán đoạn văn rồi bấm tách câu) *</span>
+              <button type="button" class="btn btn-outline btn-sm" id="autoSplitTtsBtn">✂️ Tự động tách câu</button>
+            </label>
+            <textarea class="form-textarea" id="ttsScriptInput" rows="6" placeholder="Oh, hello! Is this the Cambridge Accommodation Office?&#10;Uhm, yes, my name is Sarah Miller. How can I help you today?"></textarea>
+          </div>
+        </div>
+
+        <!-- Mode Uploaded Audio + Manual Waveform Cut -->
+        <div id="modeAudioPanel" style="display:none;">
+          <div class="form-group">
+            <label class="form-label">1. Chọn file Audio (.mp3, .wav, .m4a, .ogg) *</label>
+            <input type="file" class="form-input" id="audioFileInput" accept="audio/*" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>2. Dán Script để chia câu cắt audio *</span>
+              <button type="button" class="btn btn-primary btn-sm" id="syncScriptToCutsBtn">⚡ Tạo danh sách câu & Chia đều thời gian</button>
+            </label>
+            <textarea class="form-textarea" id="audioScriptInput" rows="4" placeholder="Dán script vào đây (mỗi câu 1 dòng hoặc đoạn văn), sau đó bấm nút 'Tạo danh sách câu' để cắt theo sóng âm."></textarea>
+          </div>
+
+          <div class="waveform-box" id="waveformSection" style="display:none;">
+            <canvas id="waveformCanvas" width="760" height="110"></canvas>
+            <div class="wave-controls">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="wavePlayPauseBtn">▶ Phát / Dừng</button>
+                <button type="button" class="btn btn-emerald btn-sm" id="wavePlaySegBtn">🔁 Nghe đoạn đang chọn</button>
+                <span style="font-family:'JetBrains Mono',monospace;" id="waveTimeLabel">00:00.0 / 00:00.0</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="setStartKeyBtn" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25);">[ Đặt đầu câu</button>
+                <button type="button" class="btn btn-outline btn-sm" id="setEndKeyBtn" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25);">] Đặt cuối câu</button>
+              </div>
+            </div>
+            <div style="font-size:0.74rem; color:#94a3b8; margin-top:7px;">
+              💡 Mẹo: Click lên sóng âm để tua, nhấn phím <b>[</b> đặt điểm đầu và <b>]</b> đặt điểm cuối cho câu đang chọn bên dưới.
+            </div>
+          </div>
+
+          <div id="segmentsContainerWrap" style="display:none;">
+            <div class="form-label">
+              <span>3. Tinh chỉnh mốc thời gian từng câu (giây)</span>
+              <button type="button" class="btn btn-outline btn-sm" id="evenDistributeBtn">📐 Chia đều theo độ dài chữ</button>
+            </div>
+            <div class="segment-list" id="segmentList"></div>
+          </div>
+        </div>
+
+        <!-- Predefined Visible Words -->
+        <div class="form-group" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+          <label class="form-label">
+            <span>🧩 Các từ quy định hiện sẵn (uhm, oh, tên riêng...)</span>
+            <button type="button" class="btn btn-outline btn-sm" id="autoScanWordsBtn">✨ Tự động quét tên riêng & từ cảm thán</button>
+          </label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" class="form-input" id="newGivenWordInput" placeholder="Nhập từ (vd: uhm, oh, Sarah, London) rồi bấm Thêm..." />
+            <button type="button" class="btn btn-outline" id="addGivenWordChipBtn">＋ Thêm</button>
+          </div>
+          <div class="chip-list" id="modalGivenWordsChips"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="addAudioModal">Hủy</button>
+        <button class="btn btn-primary" id="saveNewLessonBtn">💾 Lưu & Bắt đầu luyện nghe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Quick Edit Predefined Words -->
+  <div class="modal-backdrop" id="editWordsModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>🧩 Chỉnh sửa từ quy định hiện sẵn</h3>
+        <button class="modal-close" data-close="editWordsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
+          Những từ trong danh sách này sẽ tự động hiển thị trên khung câu để học sinh không phải đoán tên riêng hoặc từ cảm thán (uhm, oh, er...).
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" class="form-input" id="quickWordInput" placeholder="Thêm từ mới (vd: Cambridge, uhm)..." />
+          <button class="btn btn-primary" id="quickAddWordBtn">Thêm</button>
+        </div>
+        <button class="btn btn-outline btn-sm" id="quickAutoScanBtn" style="margin-bottom:10px;">✨ Tự động quét từ bài hiện tại</button>
+        <div class="chip-list" id="quickWordsChips"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="editWordsModal">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Màn Hình Kết Quả Hoàn Thành Bài (Zalo Ready) -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal modal-result">
+      <div class="modal-header">
+        <h3>🏆 Phiếu Kết Quả Luyện Nghe (Gửi Zalo)</h3>
+        <button class="modal-close" data-close="resultModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="result-card-preview" id="resultCardPreview">
+          <div class="result-banner">
+            <div>
+              <div class="result-banner-title">IELTS DICTATION STUDIO • PHIẾU KẾT QUẢ</div>
+              <h2 id="resLessonTitle">Tên bài học</h2>
+            </div>
+            <div style="text-align:right; font-size:0.8rem; color:#dbeafe;">
+              <div id="resDateTime">--/--/---- --:--</div>
+              <div style="font-weight:700; color:#fff; margin-top:2px;" id="resCompletionBadge">Hoàn thành 0/0 câu</div>
+            </div>
+          </div>
+
+          <div class="result-student-row">
+            <div class="result-student-edit">
+              <span>👤 Học viên:</span>
+              <input type="text" id="resStudentNameInput" placeholder="Nhập tên học viên..." />
+            </div>
+            <span class="badge badge-blue" id="resSourceBadge">🤖 AI Voice</span>
+          </div>
+
+          <div class="result-main-grid">
+            <div class="ring-wrap">
+              <div class="ring-container">
+                <svg class="ring-svg" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="11" />
+                  <circle id="resRingCircle" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="11"
+                    stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"
+                    style="transition: stroke-dashoffset 0.6s ease;" />
+                </svg>
+                <div class="ring-label">
+                  <div class="ring-pct" id="resAccuracyPct">0%</div>
+                  <div class="ring-sub">Chính xác</div>
+                </div>
+              </div>
+              <div class="rank-pill badge-emerald" id="resRankPill">Xuất sắc 🏆</div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">⏱ Tổng thời gian</div>
+                <div class="stat-value" id="resTotalTime">00:00</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">🎧 Tổng số lần nghe</div>
+                <div class="stat-value" id="resTotalListens">0 lần</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">👁 Số câu mở đáp án</div>
+                <div class="stat-value honest" id="resRevealedCount">0 câu - Tự lực 100%</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">📝 Số từ chính xác</div>
+                <div class="stat-value" id="resWordStats">0 / 0 từ</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-sentences-section">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
+              Chi tiết từng câu (Độ chính xác & Số lần nghe)
+            </div>
+            <div class="result-sent-pills" id="resSentencePills"></div>
+          </div>
+
+          <div class="result-note-box">
+            <label class="form-label" style="font-size:0.78rem; color:var(--text-muted);">💬 Ghi chú học viên (hiện trên ảnh gửi Zalo):</label>
+            <input type="text" class="form-input" id="resStudentNote" placeholder="VD: Em đã hoàn thành bài, câu 3 nói hơi nhanh ạ!" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn btn-outline" id="resRedoBtn">↺ Làm lại bài</button>
+        <div style="display:flex; gap:9px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="copyZaloTextBtn">📋 Sao chép kết quả (Text Zalo)</button>
+          <button class="btn btn-emerald" id="downloadPngBtn">🖼️ Tải ảnh kết quả (PNG) gửi Zalo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. DEFAULT SAMPLE LESSONS & STATE
+    // =========================================================
+    const FILLER_WORDS = ['uhm', 'um', 'oh', 'uh', 'ah', 'er', 'hmm', 'mm', 'well', 'yeah'];
+
+    const DEFAULT_LESSONS = [
+      {
+        id: 'ielts-part1-accommodation',
+        title: 'IELTS Part 1: Student Accommodation',
+        tag: 'IELTS Part 1 • Mẫu',
+        mode: 'tts',
+        givenWords: ['oh', 'uhm', 'Sarah', 'Miller', 'Cambridge', 'Greenfield'],
+        sentences: [
+          { text: 'Oh, good morning! Is this the Cambridge student accommodation office?' },
+          { text: 'Yes, it is. My name is Sarah Miller, how can I help you today?' },
+          { text: 'Uhm, I am looking for a single room near Greenfield Avenue for next semester.' },
+          { text: 'Sure, our weekly rent starts at one hundred and forty pounds including bills.' },
+          { text: 'That sounds reasonable. Could I book an appointment to view the building on Friday?' }
+        ]
+      },
+      {
+        id: 'ielts-part2-museum',
+        title: 'IELTS Part 2: City History Museum Tour',
+        tag: 'IELTS Part 2 • Mẫu',
+        mode: 'tts',
+        givenWords: ['well', 'oh', 'Victoria', 'Thames', 'London'],
+        sentences: [
+          { text: 'Well, welcome everyone to the Victoria History Museum here in central London.' },
+          { text: 'Before we enter the main gallery, please leave your large backpacks at the reception desk.' },
+          { text: 'Oh, photography is permitted in most rooms, as long as you turn off your camera flash.' },
+          { text: 'Our first exhibition traces how trade along the River Thames shaped the modern city.' }
+        ]
+      },
+      {
+        id: 'ielts-part4-microclimate',
+        title: 'IELTS Part 4: Urban Microclimates',
+        tag: 'IELTS Part 4 • Mẫu',
+        mode: 'tts',
+        givenWords: ['uhm', 'Melbourne', 'Professor', 'Carter'],
+        sentences: [
+          { text: 'In today’s lecture, we will examine how dense concrete buildings alter local urban temperatures.' },
+          { text: 'Uhm, recent research led by Professor Carter in Melbourne reveals a significant heat island effect.' },
+          { text: 'Expanding shaded parks and reflective rooftops can reduce summer street temperatures by three degrees.' }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY_LESSONS = 'ielts_dictation_lessons_v2';
+    const STORAGE_KEY_PROGRESS = 'ielts_dictation_progress_v2';
+    const STORAGE_KEY_STUDENT = 'ielts_dictation_student_v2';
+
+    // IndexedDB helper for storing uploaded audio blobs persistently
+    const AudioDB = {
+      dbName: 'IeltsDictationAudioDB',
+      storeName: 'audioFiles',
+      open() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(this.storeName)) {
+              req.result.createObjectStore(this.storeName);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async put(id, blob) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).put(blob, id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      },
+      async get(id) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async del(id) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+    };
+
+    // Runtime State
+    let lessons = [];
+    let progressMap = {}; // { [lessonId]: { elapsedSec, completedAt, note, sentences: { [idx]: { listens, input, accuracy, correctWords, totalWords, done, revealed } } } }
+    let currentLessonId = null;
+    let currentSentenceIdx = 0;
+
+    // Playback state
+    let isPlaying = false;
+    let currentAudioObj = null;
+    let currentAudioUrl = null;
+    let audioStopTimer = null;
+    let ttsVoices = [];
+
+    // Timer state
+    let timerInterval = null;
+    let timerRunning = false;
+
+    // Modal Studio state
+    let studioMode = 'tts';
+    let studioGivenWords = ['uhm', 'oh'];
+    let studioAudioFile = null;
+    let studioAudioBuffer = null;
+    let studioAudioEl = null;
+    let studioAudioUrl = null;
+    let studioSegments = []; // [{ text, start, end }]
+    let studioActiveSegIdx = 0;
+    let studioAnimFrame = null;
+    let studioSegStopTimeout = null;
+
+    // =========================================================
+    // 2. UTILITIES & NORMALIZATION
+    // =========================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function formatTimeMMSS(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function formatTimeDec(sec) {
+      sec = Math.max(0, Number(sec) || 0);
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function normalizeWord(w) {
+      return (w || '')
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '');
+    }
+
+    function tokenizeSentence(text) {
+      // Splits into tokens with leading/trailing punctuation preserved for display
+      const raw = (text || '').trim().split(/\s+/).filter(Boolean);
+      return raw.map(tok => {
+        const m = tok.match(/^([^a-zA-Z0-9']*)([a-zA-Z0-9'’-]+)([^a-zA-Z0-9']*)$/);
+        if (m) {
+          return { raw: tok, lead: m[1], core: m[2], trail: m[3], norm: normalizeWord(m[2]) };
+        }
+        return { raw: tok, lead: '', core: tok, trail: '', norm: normalizeWord(tok) };
+      });
+    }
+
+    function isGivenWord(normWord, givenList) {
+      if (!normWord) return false;
+      const set = new Set((givenList || []).map(w => normalizeWord(w)));
+      return set.has(normWord);
+    }
+
+    function autoDetectSpecialWords(text) {
+      const found = new Set();
+      const lines = text.split(/\n+/);
+      lines.forEach(line => {
+        const sentences = line.split(/(?<=[.!?])\s+/);
+        sentences.forEach(sent => {
+          const tokens = tokenizeSentence(sent);
+          tokens.forEach((tok, idx) => {
+            if (!tok.norm) return;
+            if (FILLER_WORDS.includes(tok.norm)) {
+              found.add(tok.norm);
+            }
+            // Mid-sentence capitalized word (likely proper noun, exclude "I" and contractions starting with I')
+            if (idx > 0 && /^[A-Z][a-z]+/.test(tok.core) && tok.core !== 'I') {
+              found.add(tok.core);
+            }
+          });
+        });
+      });
+      return Array.from(found);
+    }
+
+    function smartSplitScript(rawText) {
+      const cleaned = (rawText || '').trim();
+      if (!cleaned) return [];
+      const lines = cleaned.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const result = [];
+      lines.forEach(line => {
+        const parts = line.split(/(?<=[.!?])\s+/).map(p => p.trim()).filter(Boolean);
+        parts.forEach(p => result.push(p));
+      });
+      return result;
+    }
+
+    // Word-level LCS alignment for accurate dictation grading
+    function compareDictation(targetText, userText, givenWords) {
+      const targetToks = tokenizeSentence(targetText).filter(t => t.norm);
+      const userToks = tokenizeSentence(userText).filter(t => t.norm);
+
+      const n = targetToks.length;
+      const m = userToks.length;
+      const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+
+      for (let i = 1; i <= n; i++) {
+        for (let j = 1; j <= m; j++) {
+          if (targetToks[i - 1].norm === userToks[j - 1].norm) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+      }
+
+      // Backtrack
+      const ops = [];
+      let i = n, j = m;
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && targetToks[i - 1].norm === userToks[j - 1].norm) {
+          const given = isGivenWord(targetToks[i - 1].norm, givenWords);
+          ops.push({ type: given ? 'given' : 'ok', text: targetToks[i - 1].core });
+          i--; j--;
+        } else if (i > 0 && (j === 0 || dp[i - 1][j] >= dp[i][j - 1])) {
+          const given = isGivenWord(targetToks[i - 1].norm, givenWords);
+          // Predefined given words are auto-credited if user skips them, or shown clearly
+          ops.push({ type: given ? 'given' : 'miss', text: targetToks[i - 1].core });
+          i--;
+        } else {
+          ops.push({ type: 'wrong', text: userToks[j - 1].core });
+          j--;
+        }
+      }
+      ops.reverse();
+
+      const totalGradable = targetToks.length;
+      let correctCount = 0;
+      ops.forEach(op => {
+        if (op.type === 'ok' || op.type === 'given') correctCount++;
+      });
+      const extraWrong = ops.filter(op => op.type === 'wrong').length;
+      // Slight penalty if extra hallucinated words were typed
+      const denom = Math.max(1, totalGradable + Math.floor(extraWrong * 0.5));
+      const accuracy = Math.min(100, Math.round((correctCount / denom) * 100));
+
+      return {
+        ops,
+        correctWords: correctCount,
+        totalWords: totalGradable,
+        accuracy
+      };
+    }
+
+    // =========================================================
+    // 3. STORAGE & LESSON MANAGEMENT
+    // =========================================================
+    function loadState() {
+      try {
+        const savedLessons = JSON.parse(localStorage.getItem(STORAGE_KEY_LESSONS));
+        lessons = Array.isArray(savedLessons) && savedLessons.length > 0 ? savedLessons : JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+      } catch {
+        lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+      }
+      try {
+        progressMap = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS)) || {};
+      } catch {
+        progressMap = {};
+      }
+      const savedName = localStorage.getItem(STORAGE_KEY_STUDENT) || '';
+      document.getElementById('studentNameInput').value = savedName;
+      currentLessonId = lessons[0].id;
+    }
+
+    function saveLessons() {
+      localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(lessons));
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progressMap));
+    }
+
+    function getCurrentLesson() {
+      return lessons.find(l => l.id === currentLessonId) || lessons[0];
+    }
+
+    function getLessonProgress(lessonId) {
+      if (!progressMap[lessonId]) {
+        progressMap[lessonId] = { elapsedSec: 0, completedAt: null, note: '', sentences: {} };
+      }
+      return progressMap[lessonId];
+    }
+
+    function getSentenceProgress(lessonId, idx) {
+      const lp = getLessonProgress(lessonId);
+      if (!lp.sentences[idx]) {
+        lp.sentences[idx] = { listens: 0, input: '', accuracy: 0, correctWords: 0, totalWords: 0, done: false, revealed: false };
+      }
+      return lp.sentences[idx];
+    }
+
+    // =========================================================
+    // 4. TIMER
+    // =========================================================
+    function startTimer() {
+      if (timerRunning) return;
+      timerRunning = true;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!currentLessonId) return;
+        const lp = getLessonProgress(currentLessonId);
+        lp.elapsedSec = (lp.elapsedSec || 0) + 1;
+        document.getElementById('timerDisplay').textContent = formatTimeMMSS(lp.elapsedSec);
+        if (lp.elapsedSec % 5 === 0) saveProgress();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+    }
+
+    // =========================================================
+    // 5. AUDIO & TTS ENGINE
+    // =========================================================
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const all = speechSynthesis.getVoices();
+      const en = all.filter(v => /^en/i.test(v.lang));
+      ttsVoices = en.length ? en : all;
+      const select = document.getElementById('ttsVoiceSelect');
+      const prev = select.value;
+      select.innerHTML = '';
+      ttsVoices.forEach((v, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${v.name.replace(/Microsoft |Google /g, '')} (${v.lang})`;
+        select.appendChild(opt);
+      });
+      if (prev && select.options[prev]) {
+        select.value = prev;
+      } else {
+        const ukIdx = ttsVoices.findIndex(v => /en-GB/i.test(v.lang));
+        if (ukIdx >= 0) select.value = ukIdx;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    async function prepareLessonAudio(lesson) {
+      stopPlayback();
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+      currentAudioObj = null;
+      if (lesson.mode === 'audio') {
+        const blob = await AudioDB.get(lesson.id);
+        if (blob) {
+          currentAudioUrl = URL.createObjectURL(blob);
+          currentAudioObj = new Audio(currentAudioUrl);
+        } else {
+          showToast('⚠️ Không tìm thấy file audio trong trình duyệt, sẽ tự chuyển sang giọng AI đọc.');
+        }
+      }
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearTimeout(audioStopTimer);
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      if (currentAudioObj) {
+        currentAudioObj.pause();
+      }
+      updatePlayBtnUI();
+    }
+
+    function updatePlayBtnUI() {
+      const btn = document.getElementById('playSentenceBtn');
+      const icon = document.getElementById('playIcon');
+      const txt = document.getElementById('playBtnText');
+      if (isPlaying) {
+        btn.classList.add('playing');
+        icon.textContent = '⏹';
+        txt.textContent = `Đang phát câu ${currentSentenceIdx + 1}...`;
+      } else {
+        btn.classList.remove('playing');
+        icon.textContent = '▶';
+        txt.textContent = `Nghe câu ${currentSentenceIdx + 1}`;
+      }
+    }
+
+    function incrementListenCount() {
+      const lesson = getCurrentLesson();
+      const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
+      sp.listens = (sp.listens || 0) + 1;
+      saveProgress();
+      renderListenGate();
+      if (sp.listens === 10) {
+        showToast('🔓 Bạn đã nghe đủ 10 lần! Nút "Hiện đáp án" đã được mở khóa.');
+      }
+    }
+
+    function playCurrentSentence() {
+      if (isPlaying) {
+        stopPlayback();
+        return;
+      }
+      startTimer();
+      const lesson = getCurrentLesson();
+      const sent = lesson.sentences[currentSentenceIdx];
+      if (!sent) return;
+
+      const rate = parseFloat(document.getElementById('playbackRateSelect').value) || 1;
+      isPlaying = true;
+      updatePlayBtnUI();
+
+      // Uploaded Audio segment playback
+      if (lesson.mode === 'audio' && currentAudioObj) {
+        const start = Math.max(0, Number(sent.start) || 0);
+        const end = Number(sent.end) > start ? Number(sent.end) : (currentAudioObj.duration || start + 4);
+        const durMs = ((end - start) / rate) * 1000;
+
+        currentAudioObj.playbackRate = rate;
+        currentAudioObj.currentTime = start;
+        currentAudioObj.play().then(() => {
+          audioStopTimer = setTimeout(() => {
+            if (isPlaying) {
+              stopPlayback();
+              incrementListenCount();
+            }
+          }, Math.max(250, durMs));
+        }).catch(() => {
+          stopPlayback();
+          showToast('Không phát được audio, hãy bấm lại.');
+        });
+        return;
+      }
+
+      // AI TTS Playback
+      if (!('speechSynthesis' in window)) {
+        stopPlayback();
+        showToast('Trình duyệt không hỗ trợ Web Speech API.');
+        return;
+      }
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(sent.text);
+      utter.rate = rate;
+      const vIdx = parseInt(document.getElementById('ttsVoiceSelect').value, 10);
+      if (ttsVoices[vIdx]) {
+        utter.voice = ttsVoices[vIdx];
+        utter.lang = ttsVoices[vIdx].lang;
+      } else {
+        utter.lang = 'en-GB';
+      }
+      let counted = false;
+      utter.onend = () => {
+        if (!counted) {
+          counted = true;
+          isPlaying = false;
+          updatePlayBtnUI();
+          incrementListenCount();
+        }
+      };
+      utter.onerror = () => {
+        isPlaying = false;
+        updatePlayBtnUI();
+      };
+      speechSynthesis.speak(utter);
+    }
+
+    // =========================================================
+    // 6. RENDERING WORKSPACE
+    // =========================================================
+    function renderSidebar() {
+      const list = document.getElementById('lessonList');
+      document.getElementById('lessonCountBadge').textContent = `${lessons.length} bài`;
+      list.innerHTML = '';
+
+      lessons.forEach(lesson => {
+        const lp = getLessonProgress(lesson.id);
+        const doneCount = Object.values(lp.sentences).filter(s => s.done).length;
+        const total = lesson.sentences.length;
+
+        const item = document.createElement('div');
+        item.className = `lesson-item ${lesson.id === currentLessonId ? 'active' : ''}`;
+        item.innerHTML = `
+          <div class="lesson-item-title">${escapeHtml(lesson.title)}</div>
+          <div class="lesson-meta">
+            <span class="badge ${lesson.mode === 'audio' ? 'badge-violet' : 'badge-blue'}">
+              ${lesson.mode === 'audio' ? '🎵 Audio' : '🤖 AI'}
+            </span>
+            <span class="badge ${doneCount === total && total > 0 ? 'badge-emerald' : 'badge-slate'}">
+              ${doneCount}/${total} câu
+            </span>
+            <span>${escapeHtml(lesson.tag || '')}</span>
+          </div>
+          ${lessons.length > 1 ? `<button class="delete-lesson-btn" title="Xóa bài nghe" data-del="${lesson.id}">✕</button>` : ''}
+        `;
+        item.addEventListener('click', (e) => {
+          if (e.target.dataset.del) {
+            e.stopPropagation();
+            deleteLesson(e.target.dataset.del);
+            return;
+          }
+          selectLesson(lesson.id);
+        });
+        list.appendChild(item);
+      });
+    }
+
+    function renderSentenceGrid() {
+      const lesson = getCurrentLesson();
+      const grid = document.getElementById('sentenceGrid');
+      const lp = getLessonProgress(lesson.id);
+      document.getElementById('sentCounterBadge').textContent = `Câu ${currentSentenceIdx + 1} / ${lesson.sentences.length}`;
+
+      grid.innerHTML = '';
+      lesson.sentences.forEach((_, idx) => {
+        const sp = lp.sentences[idx];
+        const btn = document.createElement('button');
+        btn.className = 'sent-dot';
+        if (idx === currentSentenceIdx) btn.classList.add('current');
+        if (sp && sp.done) btn.classList.add('done');
+        if (sp && sp.revealed) btn.classList.add('revealed');
+        btn.textContent = idx + 1;
+        btn.title = sp && sp.done ? `Câu ${idx + 1}: ${sp.accuracy}% (Nghe ${sp.listens} lần)` : `Câu ${idx + 1}`;
+        btn.onclick = () => goToSentence(idx);
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderListenGate() {
+      const lesson = getCurrentLesson();
+      const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
+      const count = sp.listens || 0;
+
+      document.getElementById('listenCountNum').textContent = count;
+      document.getElementById('listenBarFill').style.width = `${Math.min(100, (count / 10) * 100)}%`;
+
+      const statusEl = document.getElementById('listenStatusText');
+      const revealBtn = document.getElementById('revealAnswerBtn');
+
+      // STRICT RULE: Hide "Hiện đáp án" completely unless count >= 10
+      if (count >= 10) {
+        statusEl.className = 'lock-hint unlock-ready';
+        statusEl.textContent = '🔓 Đã đủ 10 lần nghe — Có thể xem đáp án';
+        revealBtn.style.display = 'inline-flex';
+      } else {
+        statusEl.className = 'lock-hint';
+        statusEl.textContent = `🔒 Còn ${10 - count} lần nghe nữa để mở nút Hiện đáp án`;
+        revealBtn.style.display = 'none';
+      }
+    }
+
+    function renderTemplateTokens() {
+      const lesson = getCurrentLesson();
+      const sent = lesson.sentences[currentSentenceIdx];
+      const container = document.getElementById('templateTokens');
+      container.innerHTML = '';
+      if (!sent) return;
+
+      const tokens = tokenizeSentence(sent.text);
+      tokens.forEach((tok) => {
+        if (!tok.norm) {
+          const p = document.createElement('span');
+          p.className = 'tok-punct';
+          p.textContent = tok.raw;
+          container.appendChild(p);
+          return;
+        }
+        if (tok.lead) {
+          const p = document.createElement('span');
+          p.className = 'tok-punct';
+          p.textContent = tok.lead;
+          container.appendChild(p);
+        }
+        if (isGivenWord(tok.norm, lesson.givenWords)) {
+          const sp = document.createElement('span');
+          sp.className = 'tok-given';
+          sp.textContent = tok.core;
+          sp.title = 'Từ quy định hiện sẵn';
+          container.appendChild(sp);
+        } else {
+          const bl = document.createElement('span');
+          bl.className = 'tok-blank';
+          bl.textContent = `${tok.core.length}`;
+          bl.title = `Từ gồm ${tok.core.length} ký tự`;
+          container.appendChild(bl);
+        }
+        if (tok.trail) {
+          const p = document.createElement('span');
+          p.className = 'tok-punct';
+          p.textContent = tok.trail;
+          container.appendChild(p);
+        }
+      });
+    }
+
+    function renderWorkspace() {
+      const lesson = getCurrentLesson();
+      const lp = getLessonProgress(lesson.id);
+      const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
+
+      const doneCount = Object.values(lp.sentences).filter(s => s.done).length;
+      const total = lesson.sentences.length;
+
+      document.getElementById('currentLessonTitle').textContent = lesson.title;
+      document.getElementById('progressText').textContent = `${doneCount} / ${total} câu hoàn thành`;
+      document.getElementById('lessonProgressFill').style.width = `${total ? Math.round((doneCount / total) * 100) : 0}%`;
+      document.getElementById('timerDisplay').textContent = formatTimeMMSS(lp.elapsedSec || 0);
+
+      const srcBadge = document.getElementById('sourceTypeBadge');
+      const voiceSel = document.getElementById('ttsVoiceSelect');
+      if (lesson.mode === 'audio' && currentAudioObj) {
+        srcBadge.textContent = '🎵 Audio File (Đã cắt)';
+        voiceSel.style.display = 'none';
+      } else {
+        srcBadge.textContent = '🤖 AI Voice';
+        voiceSel.style.display = 'inline-block';
+      }
+
+      document.getElementById('dictationInput').value = sp.input || '';
+      document.getElementById('prevSentenceBtn').disabled = currentSentenceIdx === 0;
+      document.getElementById('nextSentenceBtn').textContent = currentSentenceIdx === total - 1 ? 'Hoàn thành 🏆' : 'Câu tiếp →';
+
+      // Feedback & revealed answer display
+      const fbBox = document.getElementById('feedbackBox');
+      if (sp.done && sp.input) {
+        const res = compareDictation(lesson.sentences[currentSentenceIdx].text, sp.input, lesson.givenWords);
+        renderDiffBox(res);
+      } else {
+        fbBox.classList.remove('show');
+      }
+
+      const revBox = document.getElementById('answerRevealBox');
+      if (sp.revealed) {
+        document.getElementById('answerRevealText').textContent = lesson.sentences[currentSentenceIdx].text;
+        revBox.classList.add('show');
+      } else {
+        revBox.classList.remove('show');
+      }
+
+      updatePlayBtnUI();
+      renderListenGate();
+      renderTemplateTokens();
+      renderSidebar();
+      renderSentenceGrid();
+    }
+
+    function renderDiffBox(res) {
+      const fbBox = document.getElementById('feedbackBox');
+      const badge = document.getElementById('feedbackScoreBadge');
+      const title = document.getElementById('feedbackTitle');
+      const container = document.getElementById('diffWordsContainer');
+
+      badge.textContent = `${res.accuracy}% (${res.correctWords}/${res.totalWords} từ)`;
+      badge.className = 'badge ' + (res.accuracy >= 90 ? 'badge-emerald' : res.accuracy >= 70 ? 'badge-amber' : 'badge-rose');
+      title.textContent = res.accuracy === 100 ? '🎉 Chính xác tuyệt đối!' : res.accuracy >= 80 ? '👍 Rất tốt! Kiểm tra lại các từ thiếu/sai nhé:' : '✍️ Nghe lại và sửa các từ màu vàng/đỏ nhé:';
+
+      container.innerHTML = '';
+      res.ops.forEach(op => {
+        const span = document.createElement('span');
+        if (op.type === 'ok') {
+          span.className = 'w-ok';
+          span.textContent = op.text;
+        } else if (op.type === 'given') {
+          span.className = 'w-given';
+          span.textContent = op.text;
+          span.title = 'Từ quy định hiện sẵn';
+        } else if (op.type === 'wrong') {
+          span.className = 'w-wrong';
+          span.textContent = op.text;
+          span.title = 'Từ gõ sai hoặc dư';
+        } else {
+          span.className = 'w-miss';
+          span.textContent = '___';
+          span.title = 'Còn thiếu từ ở vị trí này (nghe lại để điền)';
+        }
+        container.appendChild(span);
+      });
+
+      fbBox.classList.add('show');
+    }
+
+    // =========================================================
+    // 7. USER INTERACTIONS (CHECK, REVEAL, NAVIGATE)
+    // =========================================================
+    async function selectLesson(id) {
+      stopPlayback();
+      stopTimer();
+      currentLessonId = id;
+      currentSentenceIdx = 0;
+      const lesson = getCurrentLesson();
+      await prepareLessonAudio(lesson);
+      renderWorkspace();
+    }
+
+    async function deleteLesson(id) {
+      if (!confirm('Bạn có chắc muốn xóa bài nghe này không?')) return;
+      lessons = lessons.filter(l => l.id !== id);
+      delete progressMap[id];
+      await AudioDB.del(id);
+      saveLessons();
+      saveProgress();
+      if (currentLessonId === id) {
+        await selectLesson(lessons[0].id);
+      } else {
+        renderSidebar();
+      }
+      showToast('🗑️ Đã xóa bài nghe.');
+    }
+
+    function goToSentence(idx) {
+      const lesson = getCurrentLesson();
+      if (idx < 0 || idx >= lesson.sentences.length) return;
+      stopPlayback();
+      // Save current draft
+      const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
+      sp.input = document.getElementById('dictationInput').value;
+      saveProgress();
+
+      currentSentenceIdx = idx;
+      renderWorkspace();
+      document.getElementById('dictationInput').focus();
+    }
+
+    function checkCurrentAnswer() {
+      startTimer();
+      const lesson = getCurrentLesson();
+      const sent = lesson.sentences[currentSentenceIdx];
+      const userText = document.getElementById('dictationInput').value.trim();
+      if (!userText) {
+        showToast('Hãy gõ những gì bạn nghe được trước khi kiểm tra!');
+        return;
+      }
+
+      const res = compareDictation(sent.text, userText, lesson.givenWords);
+      const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
+      sp.input = userText;
+      sp.accuracy = res.accuracy;
+      sp.correctWords = res.correctWords;
+      sp.totalWords = res.totalWords;
+      sp.done = true;
+
+      // Check if entire lesson is now completed
+      const lp = getLessonProgress(lesson.id);
+      const allDone = lesson.sentences.every((_, i) => lp.sentences[i] && lp.sentences[i].done);
+      if (allDone && !lp.completedAt) {
+        lp.completedAt = new Date().toISOString();
+      }
+      saveProgress();
+      renderWorkspace();
+      renderDiffBox(res);
+
+      if (allDone && currentSentenceIdx === lesson.sentences.length - 1) {
+        stopTimer();
+        setTimeout(() => openResultModal(), 450);
+      }
+    }
+
+    function revealCurrentAnswer() {
+      const lesson = getCurrentLesson();
+      const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
+      if ((sp.listens || 0) < 10) {
+        showToast('🔒 Bạn cần nghe đủ 10 lần mới mở khóa được đáp án!');
+        return;
+      }
+      sp.revealed = true;
+      saveProgress();
+      document.getElementById('answerRevealText').textContent = lesson.sentences[currentSentenceIdx].text;
+      document.getElementById('answerRevealBox').classList.add('show');
+      renderSentenceGrid();
+      showToast('👁 Đã hiện đáp án gốc (được ghi nhận trên phiếu kết quả).');
+    }
+
+    function resetCurrentLesson() {
+      if (!confirm('Làm lại toàn bộ bài nghe này từ đầu?')) return;
+      stopPlayback();
+      stopTimer();
+      const lesson = getCurrentLesson();
+      progressMap[lesson.id] = { elapsedSec: 0, completedAt: null, note: '', sentences: {} };
+      saveProgress();
+      currentSentenceIdx = 0;
+      renderWorkspace();
+      showToast('↺ Đã đặt lại tiến độ bài học.');
+    }
+
+    // =========================================================
+    // 8. RESULT SCREEN & ZALO EXPORT (PNG + TEXT)
+    // =========================================================
+    function computeLessonStats(lesson) {
+      const lp = getLessonProgress(lesson.id);
+      const totalSentences = lesson.sentences.length;
+      let completedCount = 0;
+      let totalListens = 0;
+      let revealedCount = 0;
+      let sumCorrectWords = 0;
+      let sumTotalWords = 0;
+      const details = [];
+
+      lesson.sentences.forEach((sent, idx) => {
+        const sp = lp.sentences[idx] || { listens: 0, accuracy: 0, correctWords: 0, totalWords: 0, done: false, revealed: false };
+        const sentWordCount = tokenizeSentence(sent.text).filter(t => t.norm).length;
+        if (sp.done) completedCount++;
+        totalListens += sp.listens || 0;
+        if (sp.revealed) revealedCount++;
+        sumCorrectWords += sp.done ? (sp.correctWords || 0) : 0;
+        sumTotalWords += sentWordCount;
+        details.push({
+          index: idx + 1,
+          done: !!sp.done,
+          accuracy: sp.done ? (sp.accuracy || 0) : 0,
+          listens: sp.listens || 0,
+          revealed: !!sp.revealed
+        });
+      });
+
+      const overallAccuracy = sumTotalWords > 0 ? Math.round((sumCorrectWords / sumTotalWords) * 100) : 0;
+      let rank = { label: 'Cần cố gắng 💪', color: '#e11d48', bg: '#fff1f2' };
+      if (overallAccuracy >= 95) rank = { label: 'Xuất sắc 🏆', color: '#059669', bg: '#ecfdf5' };
+      else if (overallAccuracy >= 85) rank = { label: 'Rất tốt 🌟', color: '#2563eb', bg: '#eff6ff' };
+      else if (overallAccuracy >= 70) rank = { label: 'Khá tốt 👍', color: '#d97706', bg: '#fffbeb' };
+
+      const dt = lp.completedAt ? new Date(lp.completedAt) : new Date();
+      const dateStr = dt.toLocaleString('vi-VN', {
+        hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+
+      return {
+        lessonTitle: lesson.title,
+        sourceLabel: lesson.mode === 'audio' ? '🎵 Audio File' : '🤖 AI Voice',
+        studentName: document.getElementById('studentNameInput').value.trim() || 'Học viên',
+        dateStr,
+        completedCount,
+        totalSentences,
+        overallAccuracy,
+        rank,
+        elapsedStr: formatTimeMMSS(lp.elapsedSec || 0),
+        totalListens,
+        revealedCount,
+        sumCorrectWords,
+        sumTotalWords,
+        note: lp.note || '',
+        details
+      };
+    }
+
+    function openResultModal() {
+      stopPlayback();
+      const lesson = getCurrentLesson();
+      const st = computeLessonStats(lesson);
+
+      document.getElementById('resLessonTitle').textContent = st.lessonTitle;
+      document.getElementById('resDateTime').textContent = st.dateStr;
+      document.getElementById('resCompletionBadge').textContent = `Hoàn thành ${st.completedCount}/${st.totalSentences} câu`;
+      document.getElementById('resSourceBadge').textContent = st.sourceLabel;
+      document.getElementById('resStudentNameInput').value = document.getElementById('studentNameInput').value;
+      document.getElementById('resStudentNote').value = st.note;
+
+      // Accuracy Ring
+      const circumference = 2 * Math.PI * 50;
+      const offset = circumference * (1 - st.overallAccuracy / 100);
+      const circle = document.getElementById('resRingCircle');
+      circle.style.stroke = st.rank.color;
+      circle.style.strokeDashoffset = offset;
+      document.getElementById('resAccuracyPct').textContent = `${st.overallAccuracy}%`;
+
+      const rankEl = document.getElementById('resRankPill');
+      rankEl.textContent = st.rank.label;
+      rankEl.style.background = st.rank.bg;
+      rankEl.style.color = st.rank.color;
+
+      document.getElementById('resTotalTime').textContent = st.elapsedStr;
+      document.getElementById('resTotalListens').textContent = `${st.totalListens} lần`;
+      document.getElementById('resWordStats').textContent = `${st.sumCorrectWords} / ${st.sumTotalWords} từ`;
+
+      const revEl = document.getElementById('resRevealedCount');
+      if (st.revealedCount === 0) {
+        revEl.className = 'stat-value honest';
+        revEl.textContent = '0 câu - Tự lực 100%';
+      } else {
+        revEl.className = 'stat-value warn';
+        revEl.textContent = `${st.revealedCount} / ${st.totalSentences} câu`;
+      }
+
+      const pillsWrap = document.getElementById('resSentencePills');
+      pillsWrap.innerHTML = '';
+      st.details.forEach(d => {
+        const pill = document.createElement('span');
+        const cls = !d.done ? '' : d.accuracy >= 90 ? 'high' : d.accuracy >= 70 ? 'mid' : 'low';
+        pill.className = `rs-pill ${cls}`;
+        pill.textContent = `Câu ${d.index}: ${d.done ? d.accuracy + '%' : 'Chưa làm'} 🎧${d.listens}${d.revealed ? ' 👁' : ''}`;
+        pillsWrap.appendChild(pill);
+      });
+
+      document.getElementById('resultModal').classList.add('open');
+    }
+
+    function copyZaloText() {
+      const lesson = getCurrentLesson();
+      const st = computeLessonStats(lesson);
+      const revLine = st.revealedCount === 0
+        ? '✅ Mở đáp án: 0 câu (Tự lực 100%)'
+        : `👁 Mở đáp án: ${st.revealedCount}/${st.totalSentences} câu`;
+
+      const sentSummary = st.details
+        .map(d => `C${d.index}: ${d.done ? d.accuracy + '%' : '--'}(🎧${d.listens}${d.revealed ? '👁' : ''})`)
+        .join(' | ');
+
+      const lines = [
+        `🏆 PHIẾU KẾT QUẢ LUYỆN NGHE — IELTS DICTATION`,
+        `👤 Học viên: ${st.studentName}`,
+        `📚 Bài nghe: ${st.lessonTitle}`,
+        `📅 Thời điểm: ${st.dateStr}`,
+        `━━━━━━━━━━━━━━━━━━━━`,
+        `🎯 Độ chính xác: ${st.overallAccuracy}% — ${st.rank.label}`,
+        `📝 Số từ đúng: ${st.sumCorrectWords}/${st.sumTotalWords} từ (${st.completedCount}/${st.totalSentences} câu)`,
+        `⏱ Thời gian: ${st.elapsedStr} | 🎧 Tổng lần nghe: ${st.totalListens}`,
+        revLine,
+        `📊 Chi tiết: ${sentSummary}`
+      ];
+      if (st.note.trim()) lines.push(`💬 Ghi chú: ${st.note.trim()}`);
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('📋 Đã sao chép kết quả! Dán thẳng vào nhóm Zalo nhé.');
+      }).catch(() => {
+        showToast('Không sao chép tự động được, hãy chụp màn hình phiếu kết quả.');
+      });
+    }
+
+    function downloadResultPng() {
+      const lesson = getCurrentLesson();
+      const st = computeLessonStats(lesson);
+
+      // Draw crisp 2x resolution report card via Canvas
+      const W = 900;
+      const rowsNeeded = Math.ceil(st.details.length / 4);
+      const noteHeight = st.note.trim() ? 70 : 0;
+      const H = 560 + rowsNeeded * 44 + noteHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * 2;
+      canvas.height = H * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+
+      // Background
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, W, H);
+
+      // Main Card
+      roundRect(ctx, 24, 24, W - 48, H - 48, 22);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#dbeafe';
+      ctx.stroke();
+
+      // Header Banner
+      ctx.save();
+      roundRectTop(ctx, 24, 24, W - 48, 118, 22);
+      const grad = ctx.createLinearGradient(24, 24, W - 24, 142);
+      grad.addColorStop(0, '#1e3a8a');
+      grad.addColorStop(0.6, '#2563eb');
+      grad.addColorStop(1, '#4f46e5');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#bfdbfe';
+      ctx.font = '700 13px Inter, sans-serif';
+      ctx.fillText('IELTS DICTATION STUDIO • PHIẾU KẾT QUẢ LUYỆN NGHE', 52, 62);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 24px Inter, sans-serif';
+      ctx.fillText(truncateText(ctx, st.lessonTitle, 560), 52, 98);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#dbeafe';
+      ctx.font = '600 14px Inter, sans-serif';
+      ctx.fillText(st.dateStr, W - 52, 72);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 16px Inter, sans-serif';
+      ctx.fillText(`Hoàn thành ${st.completedCount}/${st.totalSentences} câu`, W - 52, 100);
+      ctx.textAlign = 'left';
+
+      // Student strip
+      ctx.fillStyle = '#eff6ff';
+      ctx.fillRect(26, 142, W - 52, 54);
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '700 18px Inter, sans-serif';
+      ctx.fillText(`👤 Học viên: ${st.studentName}`, 52, 176);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#2563eb';
+      ctx.font = '700 14px Inter, sans-serif';
+      ctx.fillText(st.sourceLabel, W - 52, 175);
+      ctx.textAlign = 'left';
+
+      // Accuracy Ring
+      const cx = 148, cy = 300, r = 64;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * st.overallAccuracy) / 100);
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = st.rank.color;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 34px Inter, sans-serif';
+      ctx.fillText(`${st.overallAccuracy}%`, cx, cy + 8);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.fillText('CHÍNH XÁC', cx, cy + 28);
+
+      // Rank pill
+      roundRect(ctx, cx - 76, cy + 82, 152, 34, 17);
+      ctx.fillStyle = st.rank.bg;
+      ctx.fill();
+      ctx.fillStyle = st.rank.color;
+      ctx.font = '800 15px Inter, sans-serif';
+      ctx.fillText(st.rank.label, cx, cy + 104);
+      ctx.textAlign = 'left';
+
+      // 4 Stat boxes
+      const boxes = [
+        { label: '⏱ Tổng thời gian', val: st.elapsedStr, color: '#0f172a' },
+        { label: '🎧 Tổng số lần nghe', val: `${st.totalListens} lần`, color: '#0f172a' },
+        {
+          label: '👁 Số câu mở đáp án',
+          val: st.revealedCount === 0 ? '0 câu - Tự lực 100%' : `${st.revealedCount} / ${st.totalSentences} câu`,
+          color: st.revealedCount === 0 ? '#059669' : '#d97706'
+        },
+        { label: '📝 Số từ chính xác', val: `${st.sumCorrectWords} / ${st.sumTotalWords} từ`, color: '#0f172a' }
+      ];
+
+      boxes.forEach((b, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = 264 + col * 298;
+        const by = 228 + row * 94;
+        roundRect(ctx, bx, by, 282, 80, 14);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText(b.label, bx + 16, by + 30);
+        ctx.fillStyle = b.color;
+        ctx.font = '800 20px Inter, sans-serif';
+        ctx.fillText(b.val, bx + 16, by + 60);
+      });
+
+      // Sentence breakdown
+      let sy = 445;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 13px Inter, sans-serif';
+      ctx.fillText('CHI TIẾT TỪNG CÂU (ĐỘ CHÍNH XÁC & SỐ LẦN NGHE)', 52, sy);
+      sy += 16;
+
+      const pillW = 190;
+      const pillGap = 12;
+      st.details.forEach((d, idx) => {
+        const col = idx % 4;
+        const row = Math.floor(idx / 4);
+        const px = 52 + col * (pillW + pillGap);
+        const py = sy + row * 42;
+
+        roundRect(ctx, px, py, pillW, 34, 9);
+        ctx.fillStyle = !d.done ? '#f8fafc' : d.accuracy >= 90 ? '#ecfdf5' : d.accuracy >= 70 ? '#fffbeb' : '#fff1f2';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = !d.done ? '#e2e8f0' : d.accuracy >= 90 ? '#a7f3d0' : d.accuracy >= 70 ? '#fde68a' : '#fecdd3';
+        ctx.stroke();
+
+        ctx.fillStyle = !d.done ? '#64748b' : d.accuracy >= 90 ? '#065f46' : d.accuracy >= 70 ? '#92400e' : '#9f1239';
+        ctx.font = '700 13px Inter, sans-serif';
+        const txt = `Câu ${d.index}: ${d.done ? d.accuracy + '%' : '--'}  🎧${d.listens}${d.revealed ? ' 👁' : ''}`;
+        ctx.fillText(txt, px + 12, py + 22);
+      });
+
+      // Student Note
+      if (st.note.trim()) {
+        const ny = sy + rowsNeeded * 42 + 16;
+        roundRect(ctx, 52, ny, W - 104, 48, 12);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 14px Inter, sans-serif';
+        ctx.fillText(truncateText(ctx, `💬 Ghi chú: ${st.note.trim()}`, W - 134), 68, ny + 30);
+      }
+
+      // Download
+      const link = document.createElement('a');
+      const safeName = (st.studentName || 'hoc-vien').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      link.download = `ket-qua-ielts-dictation-${safeName}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('🖼️ Đã tải ảnh PNG kết quả! Gửi lên nhóm Zalo ngay nhé.');
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function roundRectTop(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function truncateText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while (t.length > 3 && ctx.measureText(t + '...').width > maxW) t = t.slice(0, -1);
+      return t + '...';
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // =========================================================
+    // 9. STUDIO MODAL (ADD AI TTS OR UPLOADED AUDIO + WAVEFORM)
+    // =========================================================
+    function openAddAudioModal() {
+      stopPlayback();
+      studioMode = 'tts';
+      studioGivenWords = ['uhm', 'oh'];
+      studioAudioFile = null;
+      studioAudioBuffer = null;
+      studioSegments = [];
+      studioActiveSegIdx = 0;
+      if (studioAudioEl) { studioAudioEl.pause(); studioAudioEl = null; }
+      if (studioAudioUrl) { URL.revokeObjectURL(studioAudioUrl); studioAudioUrl = null; }
+
+      document.getElementById('newLessonTitle').value = '';
+      document.getElementById('newLessonTag').value = 'Custom Lesson';
+      document.getElementById('ttsScriptInput').value = '';
+      document.getElementById('audioScriptInput').value = '';
+      document.getElementById('audioFileInput').value = '';
+      document.getElementById('waveformSection').style.display = 'none';
+      document.getElementById('segmentsContainerWrap').style.display = 'none';
+      document.getElementById('segmentList').innerHTML = '';
+
+      switchStudioTab('tts');
+      renderModalGivenChips();
+      document.getElementById('addAudioModal').classList.add('open');
+    }
+
+    function switchStudioTab(mode) {
+      studioMode = mode;
+      document.querySelectorAll('#addAudioModal .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      document.getElementById('modeTtsPanel').style.display = mode === 'tts' ? 'block' : 'none';
+      document.getElementById('modeAudioPanel').style.display = mode === 'audio' ? 'block' : 'none';
+    }
+
+    function renderModalGivenChips() {
+      const wrap = document.getElementById('modalGivenWordsChips');
+      wrap.innerHTML = '';
+      studioGivenWords.forEach((w, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.innerHTML = `${escapeHtml(w)} <button type="button" data-idx="${idx}">×</button>`;
+        chip.querySelector('button').onclick = () => {
+          studioGivenWords.splice(idx, 1);
+          renderModalGivenChips();
+        };
+        wrap.appendChild(chip);
+      });
+    }
+
+    async function handleAudioFileUpload(file) {
+      if (!file) return;
+      studioAudioFile = file;
+      if (studioAudioUrl) URL.revokeObjectURL(studioAudioUrl);
+      studioAudioUrl = URL.createObjectURL(file);
+      studioAudioEl = new Audio(studioAudioUrl);
+
+      showToast('⏳ Đang phân tích sóng âm audio...');
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        studioAudioBuffer = await ctx.decodeAudioData(arrayBuf);
+        ctx.close();
+
+        document.getElementById('waveformSection').style.display = 'block';
+        drawWaveform();
+        updateWaveTimeLabel();
+        showToast('✅ Đã tải audio! Giờ hãy dán script và bấm Tạo danh sách câu.');
+
+        if (studioSegments.length > 0) {
+          distributeSegmentsEvenly();
+        }
+      } catch (err) {
+        showToast('❌ Không giải mã được file audio này. Hãy thử file .mp3 hoặc .wav.');
+      }
+    }
+
+    function drawWaveform() {
+      const canvas = document.getElementById('waveformCanvas');
+      if (!canvas || !studioAudioBuffer) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const dur = studioAudioBuffer.duration || 1;
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, W, H);
+
+      // Highlight active segment
+      const seg = studioSegments[studioActiveSegIdx];
+      if (seg) {
+        const sx = (seg.start / dur) * W;
+        const ex = (seg.end / dur) * W;
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.35)';
+        ctx.fillRect(sx, 0, Math.max(2, ex - sx), H);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fillRect(sx, 0, 2, H);
+        ctx.fillStyle = '#34d399';
+        ctx.fillRect(ex - 2, 0, 2, H);
+      }
+
+      // Draw waveform bars
+      const data = studioAudioBuffer.getChannelData(0);
+      const step = Math.ceil(data.length / W);
+      const amp = H / 2;
+      ctx.fillStyle = '#94a3b8';
+      for (let i = 0; i < W; i += 2) {
+        let min = 1.0, max = -1.0;
+        for (let j = 0; j < step; j++) {
+          const v = data[i * step + j] || 0;
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        const h = Math.max(2, (max - min) * amp * 0.9);
+        ctx.fillRect(i, amp - h / 2, 1.5, h);
+      }
+
+      // Playhead
+      if (studioAudioEl) {
+        const px = (studioAudioEl.currentTime / dur) * W;
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(px, 0, 2.5, H);
+      }
+    }
+
+    function updateWaveTimeLabel() {
+      const dur = studioAudioBuffer ? studioAudioBuffer.duration : 0;
+      const cur = studioAudioEl ? studioAudioEl.currentTime : 0;
+      document.getElementById('waveTimeLabel').textContent = `${formatTimeDec(cur)} / ${formatTimeDec(dur)}`;
+    }
+
+    function loopWaveAnim() {
+      drawWaveform();
+      updateWaveTimeLabel();
+      if (studioAudioEl && !studioAudioEl.paused) {
+        studioAnimFrame = requestAnimationFrame(loopWaveAnim);
+      }
+    }
+
+    function distributeSegmentsEvenly() {
+      if (!studioSegments.length) return;
+      const dur = studioAudioBuffer ? studioAudioBuffer.duration : studioSegments.length * 4;
+      const totalChars = studioSegments.reduce((acc, s) => acc + Math.max(5, s.text.length), 0);
+      let cursor = 0;
+      studioSegments.forEach((s, idx) => {
+        const weight = Math.max(5, s.text.length) / totalChars;
+        const len = dur * weight;
+        s.start = Number(cursor.toFixed(1));
+        cursor = idx === studioSegments.length - 1 ? dur : cursor + len;
+        s.end = Number(cursor.toFixed(1));
+      });
+      renderStudioSegments();
+      drawWaveform();
+    }
+
+    function renderStudioSegments() {
+      const list = document.getElementById('segmentList');
+      document.getElementById('segmentsContainerWrap').style.display = studioSegments.length ? 'block' : 'none';
+      list.innerHTML = '';
+
+      studioSegments.forEach((seg, idx) => {
+        const row = document.createElement('div');
+        row.className = `segment-row ${idx === studioActiveSegIdx ? 'active-seg' : ''}`;
+        row.innerHTML = `
+          <div style="font-weight:800; color:var(--primary); text-align:center;">#${idx + 1}</div>
+          <div>
+            <input type="text" class="form-input" style="padding:6px 9px; font-size:0.84rem;" value="${escapeHtml(seg.text)}" data-field="text" />
+            <div class="seg-times">
+              <span style="font-size:0.74rem; color:var(--text-muted);">Đầu (s):</span>
+              <input type="number" step="0.1" min="0" class="time-input" value="${seg.start}" data-field="start" />
+              <span style="font-size:0.74rem; color:var(--text-muted);">Cuối (s):</span>
+              <input type="number" step="0.1" min="0" class="time-input" value="${seg.end}" data-field="end" />
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <button type="button" class="btn btn-outline btn-sm" data-play="${idx}">▶ Nghe</button>
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          studioActiveSegIdx = idx;
+          renderStudioSegments();
+          drawWaveform();
+        });
+
+        row.querySelector('[data-field="text"]').addEventListener('input', (e) => { seg.text = e.target.value; });
+        row.querySelector('[data-field="start"]').addEventListener('change', (e) => {
+          seg.start = Math.max(0, parseFloat(e.target.value) || 0);
+          drawWaveform();
+        });
+        row.querySelector('[data-field="end"]').addEventListener('change', (e) => {
+          seg.end = Math.max(seg.start + 0.2, parseFloat(e.target.value) || seg.start + 1);
+          drawWaveform();
+        });
+        row.querySelector('[data-play]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          studioActiveSegIdx = idx;
+          renderStudioSegments();
+          playStudioSegment(idx);
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    function playStudioSegment(idx) {
+      if (!studioAudioEl || !studioSegments[idx]) return;
+      const seg = studioSegments[idx];
+      clearTimeout(studioSegStopTimeout);
+      studioAudioEl.currentTime = seg.start;
+      studioAudioEl.play();
+      loopWaveAnim();
+      const durMs = Math.max(200, (seg.end - seg.start) * 1000);
+      studioSegStopTimeout = setTimeout(() => {
+        if (studioAudioEl) studioAudioEl.pause();
+        drawWaveform();
+      }, durMs);
+    }
+
+    async function saveNewLesson() {
+      const title = document.getElementById('newLessonTitle').value.trim();
+      const tag = document.getElementById('newLessonTag').value.trim() || 'Custom Lesson';
+      if (!title) {
+        showToast('⚠️ Vui lòng nhập tên bài nghe!');
+        return;
+      }
+
+      const id = 'custom-' + Date.now();
+      let sentences = [];
+
+      if (studioMode === 'tts') {
+        const raw = document.getElementById('ttsScriptInput').value.trim();
+        const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        if (!lines.length) {
+          showToast('⚠️ Vui lòng nhập script bài nghe!');
+          return;
+        }
+        sentences = lines.map(text => ({ text }));
+      } else {
+        if (!studioAudioFile) {
+          showToast('⚠️ Vui lòng chọn file Audio!');
+          return;
+        }
+        if (!studioSegments.length) {
+          const raw = document.getElementById('audioScriptInput').value.trim();
+          const lines = smartSplitScript(raw);
+          if (!lines.length) {
+            showToast('⚠️ Vui lòng nhập script và tạo danh sách câu!');
+            return;
+          }
+          studioSegments = lines.map(text => ({ text, start: 0, end: 2 }));
+          distributeSegmentsEvenly();
+        }
+        sentences = studioSegments.filter(s => s.text.trim()).map(s => ({
+          text: s.text.trim(),
+          start: Number(s.start) || 0,
+          end: Number(s.end) || (Number(s.start) + 2)
+        }));
+        await AudioDB.put(id, studioAudioFile);
+      }
+
+      const newLesson = {
+        id,
+        title,
+        tag,
+        mode: studioMode,
+        givenWords: [...new Set(studioGivenWords)],
+        sentences
+      };
+
+      lessons.unshift(newLesson);
+      saveLessons();
+      if (studioAudioEl) studioAudioEl.pause();
+      document.getElementById('addAudioModal').classList.remove('open');
+      await selectLesson(id);
+      showToast('🎉 Đã thêm bài nghe mới thành công!');
+    }
+
+    // =========================================================
+    // 10. QUICK EDIT GIVEN WORDS MODAL
+    // =========================================================
+    function openQuickWordsModal() {
+      renderQuickWordsChips();
+      document.getElementById('editWordsModal').classList.add('open');
+    }
+
+    function renderQuickWordsChips() {
+      const lesson = getCurrentLesson();
+      const wrap = document.getElementById('quickWordsChips');
+      wrap.innerHTML = '';
+      (lesson.givenWords || []).forEach((w, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.innerHTML = `${escapeHtml(w)} <button type="button">×</button>`;
+        chip.querySelector('button').onclick = () => {
+          lesson.givenWords.splice(idx, 1);
+          saveLessons();
+          renderQuickWordsChips();
+          renderTemplateTokens();
+        };
+        wrap.appendChild(chip);
+      });
+    }
+
+    // =========================================================
+    // 11. EVENT LISTENERS & INITIALIZATION
+    // =========================================================
+    function initEvents() {
+      // Student Name sync
+      const navName = document.getElementById('studentNameInput');
+      const resName = document.getElementById('resStudentNameInput');
+      navName.addEventListener('input', () => {
+        localStorage.setItem(STORAGE_KEY_STUDENT, navName.value);
+      });
+      resName.addEventListener('input', () => {
+        navName.value = resName.value;
+        localStorage.setItem(STORAGE_KEY_STUDENT, resName.value);
+      });
+
+      document.getElementById('resStudentNote').addEventListener('input', (e) => {
+        const lp = getLessonProgress(currentLessonId);
+        lp.note = e.target.value;
+        saveProgress();
+      });
+
+      // Main buttons
+      document.getElementById('playSentenceBtn').addEventListener('click', playCurrentSentence);
+      document.getElementById('checkBtn').addEventListener('click', checkCurrentAnswer);
+      document.getElementById('revealAnswerBtn').addEventListener('click', revealCurrentAnswer);
+      document.getElementById('prevSentenceBtn').addEventListener('click', () => goToSentence(currentSentenceIdx - 1));
+      document.getElementById('nextSentenceBtn').addEventListener('click', () => {
+        const lesson = getCurrentLesson();
+        if (currentSentenceIdx === lesson.sentences.length - 1) {
+          openResultModal();
+        } else {
+          goToSentence(currentSentenceIdx + 1);
+        }
+      });
+
+      document.getElementById('resetLessonBtn').addEventListener('click', resetCurrentLesson);
+      document.getElementById('openResultBtn').addEventListener('click', openResultModal);
+      document.getElementById('openAddModalBtn').addEventListener('click', openAddAudioModal);
+      document.getElementById('editGivenWordsBtn').addEventListener('click', openQuickWordsModal);
+
+      // Result modal buttons
+      document.getElementById('copyZaloTextBtn').addEventListener('click', copyZaloText);
+      document.getElementById('downloadPngBtn').addEventListener('click', downloadResultPng);
+      document.getElementById('resRedoBtn').addEventListener('click', () => {
+        document.getElementById('resultModal').classList.remove('open');
+        resetCurrentLesson();
+      });
+
+      // Close modals
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.close;
+          document.getElementById(id).classList.remove('open');
+          if (id === 'addAudioModal' && studioAudioEl) studioAudioEl.pause();
+        });
+      });
+
+      // Studio tabs
+      document.querySelectorAll('#addAudioModal .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchStudioTab(btn.dataset.mode));
+      });
+
+      document.getElementById('autoSplitTtsBtn').addEventListener('click', () => {
+        const ta = document.getElementById('ttsScriptInput');
+        const parts = smartSplitScript(ta.value);
+        ta.value = parts.join('\n');
+        showToast(`✂️ Đã tách thành ${parts.length} câu.`);
+      });
+
+      document.getElementById('audioFileInput').addEventListener('change', (e) => {
+        handleAudioFileUpload(e.target.files[0]);
+      });
+
+      document.getElementById('syncScriptToCutsBtn').addEventListener('click', () => {
+        const parts = smartSplitScript(document.getElementById('audioScriptInput').value);
+        if (!parts.length) {
+          showToast('⚠️ Hãy dán script trước!');
+          return;
+        }
+        studioSegments = parts.map(text => ({ text, start: 0, end: 2 }));
+        studioActiveSegIdx = 0;
+        distributeSegmentsEvenly();
+        showToast(`⚡ Đã chia ${parts.length} câu theo thời lượng audio.`);
+      });
+
+      document.getElementById('evenDistributeBtn').addEventListener('click', () => {
+        distributeSegmentsEvenly();
+        showToast('📐 Đã chia đều mốc thời gian theo độ dài câu.');
+      });
+
+      // Waveform canvas seeking
+      document.getElementById('waveformCanvas').addEventListener('click', (e) => {
+        if (!studioAudioEl || !studioAudioBuffer) return;
+        const rect = e.target.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        studioAudioEl.currentTime = ratio * studioAudioBuffer.duration;
+        drawWaveform();
+        updateWaveTimeLabel();
+      });
+
+      document.getElementById('wavePlayPauseBtn').addEventListener('click', () => {
+        if (!studioAudioEl) return;
+        if (studioAudioEl.paused) {
+          studioAudioEl.play();
+          loopWaveAnim();
+        } else {
+          studioAudioEl.pause();
+          drawWaveform();
+        }
+      });
+
+      document.getElementById('wavePlaySegBtn').addEventListener('click', () => {
+        playStudioSegment(studioActiveSegIdx);
+      });
+
+      function setActiveStart() {
+        if (!studioAudioEl || !studioSegments[studioActiveSegIdx]) return;
+        studioSegments[studioActiveSegIdx].start = Number(studioAudioEl.currentTime.toFixed(1));
+        if (studioSegments[studioActiveSegIdx].end <= studioSegments[studioActiveSegIdx].start) {
+          studioSegments[studioActiveSegIdx].end = Number((studioSegments[studioActiveSegIdx].start + 1.5).toFixed(1));
+        }
+        renderStudioSegments();
+        drawWaveform();
+      }
+      function setActiveEnd() {
+        if (!studioAudioEl || !studioSegments[studioActiveSegIdx]) return;
+        studioSegments[studioActiveSegIdx].end = Number(studioAudioEl.currentTime.toFixed(1));
+        renderStudioSegments();
+        drawWaveform();
+      }
+      document.getElementById('setStartKeyBtn').addEventListener('click', setActiveStart);
+      document.getElementById('setEndKeyBtn').addEventListener('click', setActiveEnd);
+
+      // Studio Given Words
+      document.getElementById('addGivenWordChipBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newGivenWordInput');
+        const words = inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        words.forEach(w => {
+          if (!studioGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
+            studioGivenWords.push(w);
+          }
+        });
+        inp.value = '';
+        renderModalGivenChips();
+      });
+
+      document.getElementById('autoScanWordsBtn').addEventListener('click', () => {
+        const srcText = studioMode === 'tts'
+          ? document.getElementById('ttsScriptInput').value
+          : document.getElementById('audioScriptInput').value;
+        const detected = autoDetectSpecialWords(srcText);
+        detected.forEach(w => {
+          if (!studioGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
+            studioGivenWords.push(w);
+          }
+        });
+        renderModalGivenChips();
+        showToast(`✨ Đã quét được ${detected.length} từ cảm thán & tên riêng.`);
+      });
+
+      document.getElementById('saveNewLessonBtn').addEventListener('click', saveNewLesson);
+
+      // Quick Edit Given Words
+      document.getElementById('quickAddWordBtn').addEventListener('click', () => {
+        const inp = document.getElementById('quickWordInput');
+        const lesson = getCurrentLesson();
+        const words = inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        words.forEach(w => {
+          if (!lesson.givenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
+            lesson.givenWords.push(w);
+          }
+        });
+        inp.value = '';
+        saveLessons();
+        renderQuickWordsChips();
+        renderTemplateTokens();
+      });
+
+      document.getElementById('quickAutoScanBtn').addEventListener('click', () => {
+        const lesson = getCurrentLesson();
+        const fullText = lesson.sentences.map(s => s.text).join('\n');
+        const detected = autoDetectSpecialWords(fullText);
+        detected.forEach(w => {
+          if (!lesson.givenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
+            lesson.givenWords.push(w);
+          }
+        });
+        saveLessons();
+        renderQuickWordsChips();
+        renderTemplateTokens();
+        showToast(`✨ Đã thêm từ tên riêng & cảm thán từ bài học.`);
+      });
+
+      // Global Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        const addModalOpen = document.getElementById('addAudioModal').classList.contains('open');
+        const resultModalOpen = document.getElementById('resultModal').classList.contains('open');
+        const wordsModalOpen = document.getElementById('editWordsModal').classList.contains('open');
+
+        // Waveform cutting shortcuts inside Add Audio Modal
+        if (addModalOpen && studioMode === 'audio' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          if (e.key === '[') { e.preventDefault(); setActiveStart(); }
+          if (e.key === ']') { e.preventDefault(); setActiveEnd(); }
+          return;
+        }
+        if (addModalOpen || resultModalOpen || wordsModalOpen) return;
+
+        // Ctrl alone replays audio
+        if (e.key === 'Control' && !e.repeat) {
+          playCurrentSentence();
+        }
+        // Alt + ArrowRight -> Next sentence
+        if (e.altKey && e.key === 'ArrowRight') {
+          e.preventDefault();
+          goToSentence(currentSentenceIdx + 1);
+        }
+        if (e.altKey && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSentence(currentSentenceIdx - 1);
+        }
+      });
+
+      // Enter in textarea -> Check answer
+      document.getElementById('dictationInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          checkCurrentAnswer();
+        }
+      });
+    }
+
+    // Boot
+    (async function boot() {
+      loadState();
+      initEvents();
+      await prepareLessonAudio(getCurrentLesson());
+      renderWorkspace();
+    })();
+  </script>
+</body>
+</html>
