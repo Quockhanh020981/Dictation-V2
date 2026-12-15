@@ -274,8 +274,29 @@
       font-weight: 700;
       font-size: 0.88rem;
       margin-bottom: 5px;
-      padding-right: 48px;
+      padding-right: 76px;
     }
+    .edit-audio-bar {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .edit-audio-bar audio {
+      width: 100%;
+      height: 36px;
+      margin-bottom: 8px;
+    }
+    .edit-bulk-box {
+      background: #f8fafc;
+      border: 1px dashed #93c5fd;
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .edit-bulk-box.open { display: block; }
     .lesson-meta {
       display: flex;
       align-items: center;
@@ -1001,6 +1022,7 @@
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm teacher-only" id="editLessonBtn" title="Sửa tên bài, script hoặc mốc thời gian cắt audio">✏️ Sửa bài / Script</button>
           <button class="btn btn-outline btn-sm teacher-only" id="copyLessonLinkBtn" title="Copy link bài này gửi thẳng cho học sinh">🔗 Copy link bài</button>
           <button class="btn btn-emerald btn-sm" id="openResultBtn">🏆 Xem kết quả</button>
           <button class="btn btn-outline btn-sm" id="resetLessonBtn" title="Làm lại từ đầu">↺ Làm lại</button>
@@ -1351,6 +1373,97 @@
     </div>
   </div>
 
+  <!-- MODAL 6: Chỉnh sửa Bài nghe / Script / Mốc thời gian -->
+  <div class="modal-backdrop" id="editLessonModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✏️ Chỉnh Sửa Bài Nghe &amp; Script</h3>
+        <button class="modal-close" data-close="editLessonModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tên bài nghe *</label>
+            <input type="text" class="form-input" id="editLessonTitleInput" placeholder="Tên bài nghe..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phân loại / Lớp</label>
+            <input type="text" class="form-input" id="editLessonTagInput" placeholder="VD: IELTS 5.5 • Homework" />
+          </div>
+        </div>
+
+        <!-- Audio controls when editing an uploaded Audio lesson -->
+        <div id="editAudioSection" style="display:none;">
+          <div class="edit-audio-bar">
+            <audio id="editAudioPlayer" controls preload="auto"></audio>
+            <div class="wave-controls" style="margin-top:4px;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald btn-sm" id="editPlayActiveSegBtn">🔁 Nghe câu đang chọn</button>
+                <span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem;" id="editAudioTimeLabel">00:00.0</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="editSetStartBtn" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25);">[ Đặt đầu câu đang chọn</button>
+                <button type="button" class="btn btn-outline btn-sm" id="editSetEndBtn" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25);">] Đặt cuối câu đang chọn</button>
+              </div>
+            </div>
+            <div style="font-size:0.74rem; color:#94a3b8; margin-top:6px;">
+              💡 Chọn 1 câu bên dưới, tua thanh audio tới đúng vị trí rồi bấm <b>[ Đặt đầu</b> / <b>] Đặt cuối</b> (hoặc dùng phím <b>[</b> và <b>]</b>).
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Thay file Audio mới (tùy chọn — bỏ trống nếu giữ nguyên file cũ)</span>
+            </label>
+            <input type="file" class="form-input" id="editNewAudioFileInput" accept="audio/*" />
+          </div>
+        </div>
+
+        <!-- Script Editor Header -->
+        <div class="form-group">
+          <div class="form-label">
+            <span id="editSentencesHeaderLabel">Danh sách câu (Script)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="toggleEditBulkBtn">📝 Sửa nhanh toàn bộ văn bản</button>
+              <button type="button" class="btn btn-outline btn-sm" id="editAddSentenceBtn">＋ Thêm câu</button>
+            </div>
+          </div>
+
+          <!-- Bulk text editor box -->
+          <div class="edit-bulk-box" id="editBulkBox">
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">
+              Mỗi câu nằm trên 1 dòng. Sửa xong bấm <b>Áp dụng vào danh sách câu</b> (các mốc thời gian audio của các câu tương ứng sẽ được giữ lại).
+            </p>
+            <textarea class="form-textarea" id="editBulkTextarea" rows="6"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="cancelEditBulkBtn">Đóng</button>
+              <button type="button" class="btn btn-primary btn-sm" id="applyEditBulkBtn">✓ Áp dụng vào danh sách câu</button>
+            </div>
+          </div>
+
+          <div class="segment-list" id="editSegmentList" style="max-height:300px;"></div>
+        </div>
+
+        <!-- Predefined Visible Words -->
+        <div class="form-group" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+          <label class="form-label">
+            <span>🧩 Từ quy định hiện sẵn (uhm, oh, tên riêng...)</span>
+            <button type="button" class="btn btn-outline btn-sm" id="editAutoScanWordsBtn">✨ Tự động quét từ script</button>
+          </label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" class="form-input" id="editGivenWordInput" placeholder="Nhập từ (vd: uhm, oh, Sarah) rồi bấm Thêm..." />
+            <button type="button" class="btn btn-outline" id="editAddGivenWordBtn">＋ Thêm</button>
+          </div>
+          <div class="chip-list" id="editGivenWordsChips"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="editLessonModal">Hủy</button>
+        <button class="btn btn-primary" id="saveEditLessonBtn">💾 Lưu thay đổi lên Cloud</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 5: Teacher PIN Unlock -->
   <div class="modal-backdrop" id="teacherPinModal">
     <div class="modal modal-sm">
@@ -1464,6 +1577,16 @@
     let studioActiveSegIdx = 0;
     let studioAnimFrame = null;
     let studioSegStopTimeout = null;
+
+    // Edit Lesson modal state
+    let editingLessonId = null;
+    let editingMode = 'tts';
+    let editingSentences = [];
+    let editingGivenWords = [];
+    let editingActiveIdx = 0;
+    let editingNewAudioFile = null;
+    let editingTempAudioUrl = null;
+    let editSegStopTimeout = null;
 
     // =========================================================
     // 2. UTILITIES & NORMALIZATION
@@ -1867,12 +1990,18 @@
           </div>
           ${isTeacherMode ? `
             <div class="lesson-item-actions">
+              <button class="icon-mini-btn" title="Sửa bài nghe / Script" data-edit="${lesson.id}">✏️</button>
               <button class="icon-mini-btn" title="Copy link bài này gửi học sinh" data-copy="${lesson.id}">🔗</button>
               <button class="icon-mini-btn danger" title="Xóa bài nghe khỏi Cloud" data-del="${lesson.id}">✕</button>
             </div>
           ` : ''}
         `;
         item.addEventListener('click', (e) => {
+          if (e.target.dataset.edit) {
+            e.stopPropagation();
+            openEditLessonModal(e.target.dataset.edit);
+            return;
+          }
           if (e.target.dataset.copy) {
             e.stopPropagation();
             copyDirectLessonLink(e.target.dataset.copy);
@@ -2871,6 +3000,246 @@
     }
 
     // =========================================================
+    // 9B. EDIT EXISTING LESSON (SCRIPT, TIMESTAMPS, GIVEN WORDS)
+    // =========================================================
+    function openEditLessonModal(lessonId) {
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+      stopPlayback();
+
+      editingLessonId = lesson.id;
+      editingMode = lesson.mode || 'tts';
+      editingSentences = (lesson.sentences || []).map(s => ({
+        text: s.text || '',
+        start: Number(s.start) || 0,
+        end: Number(s.end) || 0
+      }));
+      if (!editingSentences.length) editingSentences.push({ text: '', start: 0, end: 2 });
+      editingGivenWords = [...(lesson.givenWords || [])];
+      editingActiveIdx = 0;
+      editingNewAudioFile = null;
+      if (editingTempAudioUrl) { URL.revokeObjectURL(editingTempAudioUrl); editingTempAudioUrl = null; }
+
+      document.getElementById('editLessonTitleInput').value = lesson.title || '';
+      document.getElementById('editLessonTagInput').value = lesson.tag || '';
+      document.getElementById('editNewAudioFileInput').value = '';
+      document.getElementById('editBulkBox').classList.remove('open');
+
+      const audioSec = document.getElementById('editAudioSection');
+      const player = document.getElementById('editAudioPlayer');
+      clearTimeout(editSegStopTimeout);
+      player.pause();
+      if (editingMode === 'audio') {
+        audioSec.style.display = 'block';
+        player.src = lesson.audio_url || '';
+        document.getElementById('editAudioTimeLabel').textContent = '00:00.0';
+      } else {
+        audioSec.style.display = 'none';
+        player.removeAttribute('src');
+      }
+
+      renderEditSegments();
+      renderEditGivenChips();
+      document.getElementById('editLessonModal').classList.add('open');
+    }
+
+    function renderEditGivenChips() {
+      const wrap = document.getElementById('editGivenWordsChips');
+      wrap.innerHTML = '';
+      editingGivenWords.forEach((w, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.innerHTML = `${escapeHtml(w)} <button type="button">×</button>`;
+        chip.querySelector('button').onclick = () => {
+          editingGivenWords.splice(idx, 1);
+          renderEditGivenChips();
+        };
+        wrap.appendChild(chip);
+      });
+    }
+
+    function playEditSegment(idx) {
+      const player = document.getElementById('editAudioPlayer');
+      const seg = editingSentences[idx];
+      if (!player || !player.src || !seg) return;
+      clearTimeout(editSegStopTimeout);
+      const start = Math.max(0, Number(seg.start) || 0);
+      const end = Number(seg.end) > start ? Number(seg.end) : start + 3;
+      player.currentTime = start;
+      player.play().then(() => {
+        editSegStopTimeout = setTimeout(() => {
+          player.pause();
+        }, Math.max(200, (end - start) * 1000));
+      }).catch(() => showToast('⏳ Audio đang tải, bấm nghe lại sau 1 giây.'));
+    }
+
+    function renderEditSegments() {
+      const list = document.getElementById('editSegmentList');
+      document.getElementById('editSentencesHeaderLabel').textContent = `Danh sách câu (${editingSentences.length} câu)`;
+      list.innerHTML = '';
+
+      editingSentences.forEach((seg, idx) => {
+        const row = document.createElement('div');
+        row.className = `segment-row ${idx === editingActiveIdx ? 'active-seg' : ''}`;
+        row.innerHTML = `
+          <div style="font-weight:800; color:var(--primary); text-align:center;">#${idx + 1}</div>
+          <div>
+            <input type="text" class="form-input" style="padding:7px 10px; font-size:0.86rem;" value="${escapeHtml(seg.text)}" data-ef="text" placeholder="Nhập nội dung câu..." />
+            ${editingMode === 'audio' ? `
+              <div class="seg-times">
+                <span style="font-size:0.74rem; color:var(--text-muted);">Đầu (s):</span>
+                <input type="number" step="0.1" min="0" class="time-input" value="${seg.start}" data-ef="start" />
+                <span style="font-size:0.74rem; color:var(--text-muted);">Cuối (s):</span>
+                <input type="number" step="0.1" min="0" class="time-input" value="${seg.end}" data-ef="end" />
+              </div>
+            ` : ''}
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            ${editingMode === 'audio' ? `<button type="button" class="btn btn-outline btn-sm" data-eplay="${idx}" title="Nghe thử đoạn câu này">▶</button>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" data-edel="${idx}" title="Xóa câu này" style="color:var(--rose);">✕</button>
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          if (editingActiveIdx !== idx) {
+            editingActiveIdx = idx;
+            document.querySelectorAll('#editSegmentList .segment-row').forEach((r, i) => {
+              r.classList.toggle('active-seg', i === editingActiveIdx);
+            });
+          }
+        });
+
+        row.querySelector('[data-ef="text"]').addEventListener('input', e => { seg.text = e.target.value; });
+        const startInp = row.querySelector('[data-ef="start"]');
+        const endInp = row.querySelector('[data-ef="end"]');
+        if (startInp) startInp.addEventListener('change', e => { seg.start = Math.max(0, parseFloat(e.target.value) || 0); });
+        if (endInp) endInp.addEventListener('change', e => { seg.end = Math.max(seg.start + 0.2, parseFloat(e.target.value) || seg.start + 1); });
+
+        const playBtn = row.querySelector('[data-eplay]');
+        if (playBtn) {
+          playBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            editingActiveIdx = idx;
+            document.querySelectorAll('#editSegmentList .segment-row').forEach((r, i) => {
+              r.classList.toggle('active-seg', i === editingActiveIdx);
+            });
+            playEditSegment(idx);
+          });
+        }
+
+        row.querySelector('[data-edel]').addEventListener('click', e => {
+          e.stopPropagation();
+          if (editingSentences.length <= 1) {
+            showToast('⚠️ Bài nghe cần có ít nhất 1 câu!');
+            return;
+          }
+          editingSentences.splice(idx, 1);
+          if (editingActiveIdx >= editingSentences.length) editingActiveIdx = editingSentences.length - 1;
+          renderEditSegments();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    async function saveEditedLesson() {
+      const lesson = lessons.find(l => l.id === editingLessonId);
+      if (!lesson) return;
+
+      const title = document.getElementById('editLessonTitleInput').value.trim();
+      const tag = document.getElementById('editLessonTagInput').value.trim() || 'IELTS Homework';
+      if (!title) { showToast('⚠️ Tên bài nghe không được để trống!'); return; }
+
+      const cleanedSentences = editingSentences
+        .map(s => editingMode === 'audio'
+          ? { text: (s.text || '').trim(), start: Number(s.start) || 0, end: Number(s.end) || (Number(s.start) + 2) }
+          : { text: (s.text || '').trim() }
+        )
+        .filter(s => s.text.length > 0);
+
+      if (!cleanedSentences.length) {
+        showToast('⚠️ Script phải có ít nhất 1 câu có nội dung!');
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveEditLessonBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '⏳ Đang lưu lên Cloud...';
+
+      let audioUrl = lesson.audio_url || null;
+      let audioPath = lesson.audio_path || null;
+      const oldAudioPath = lesson.audio_path || null;
+
+      try {
+        if (sb) {
+          // If teacher chose a replacement audio file, upload it first
+          if (editingMode === 'audio' && editingNewAudioFile) {
+            const ext = (editingNewAudioFile.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+            audioPath = `${lesson.id}-${Date.now()}.${ext}`;
+            const { error: upErr } = await sb.storage
+              .from(AUDIO_BUCKET)
+              .upload(audioPath, editingNewAudioFile, { cacheControl: '3600', upsert: false });
+            if (upErr) throw new Error('Lỗi tải file Audio mới: ' + upErr.message);
+
+            const { data: pubData } = sb.storage.from(AUDIO_BUCKET).getPublicUrl(audioPath);
+            audioUrl = pubData.publicUrl;
+          }
+
+          // Upsert so both cloud lessons and edited sample lessons save cleanly
+          const { error: dbErr } = await sb.from('lessons').upsert([{
+            id: lesson.id,
+            title,
+            tag,
+            mode: editingMode,
+            audio_url: audioUrl,
+            audio_path: audioPath,
+            given_words: [...new Set(editingGivenWords)],
+            sentences: cleanedSentences
+          }], { onConflict: 'id' });
+          if (dbErr) throw new Error('Lỗi lưu lên Supabase: ' + dbErr.message);
+
+          // Remove old replaced audio file from storage
+          if (editingMode === 'audio' && editingNewAudioFile && oldAudioPath && oldAudioPath !== audioPath) {
+            await sb.storage.from(AUDIO_BUCKET).remove([oldAudioPath]);
+          }
+        } else if (editingMode === 'audio' && editingTempAudioUrl) {
+          audioUrl = editingTempAudioUrl;
+        }
+
+        // Update local state
+        lesson.title = title;
+        lesson.tag = tag;
+        lesson.audio_url = audioUrl;
+        lesson.audio_path = audioPath;
+        lesson.givenWords = [...new Set(editingGivenWords)];
+        lesson.sentences = cleanedSentences;
+
+        if (!sb) localStorage.setItem(STORAGE_KEY_LOCAL_LESSONS, JSON.stringify(lessons));
+
+        const player = document.getElementById('editAudioPlayer');
+        clearTimeout(editSegStopTimeout);
+        if (player) player.pause();
+
+        document.getElementById('editLessonModal').classList.remove('open');
+
+        if (currentLessonId === lesson.id) {
+          if (currentSentenceIdx >= lesson.sentences.length) {
+            currentSentenceIdx = Math.max(0, lesson.sentences.length - 1);
+          }
+          prepareLessonAudio(lesson);
+        }
+        renderWorkspace();
+        showToast(sb ? '✅ Đã lưu chỉnh sửa lên Cloud! Học sinh tải lại là thấy bản mới.' : '✅ Đã lưu chỉnh sửa!');
+      } catch (err) {
+        console.error(err);
+        showToast('❌ ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '💾 Lưu thay đổi lên Cloud';
+      }
+    }
+
+    // =========================================================
     // 10. QUICK EDIT GIVEN WORDS (SYNC TO SUPABASE)
     // =========================================================
     async function syncGivenWordsToCloud(lesson) {
@@ -2955,10 +3324,102 @@
       });
       document.getElementById('reloadSubmissionsBtn').addEventListener('click', loadSubmissionsDashboard);
 
-      // Copy direct lesson link
+      // Copy direct lesson link & Edit current lesson
       document.getElementById('copyLessonLinkBtn').addEventListener('click', () => {
         if (currentLessonId) copyDirectLessonLink(currentLessonId);
       });
+      document.getElementById('editLessonBtn').addEventListener('click', () => {
+        if (currentLessonId) openEditLessonModal(currentLessonId);
+      });
+
+      // Edit Lesson Modal controls
+      const editPlayer = document.getElementById('editAudioPlayer');
+      editPlayer.addEventListener('timeupdate', () => {
+        document.getElementById('editAudioTimeLabel').textContent = formatTimeDec(editPlayer.currentTime);
+      });
+      document.getElementById('editPlayActiveSegBtn').addEventListener('click', () => playEditSegment(editingActiveIdx));
+
+      function setEditActiveStart() {
+        if (editingMode !== 'audio' || !editingSentences[editingActiveIdx]) return;
+        editingSentences[editingActiveIdx].start = Number(editPlayer.currentTime.toFixed(1));
+        if (editingSentences[editingActiveIdx].end <= editingSentences[editingActiveIdx].start) {
+          editingSentences[editingActiveIdx].end = Number((editingSentences[editingActiveIdx].start + 1.5).toFixed(1));
+        }
+        renderEditSegments();
+      }
+      function setEditActiveEnd() {
+        if (editingMode !== 'audio' || !editingSentences[editingActiveIdx]) return;
+        editingSentences[editingActiveIdx].end = Number(editPlayer.currentTime.toFixed(1));
+        renderEditSegments();
+      }
+      document.getElementById('editSetStartBtn').addEventListener('click', setEditActiveStart);
+      document.getElementById('editSetEndBtn').addEventListener('click', setEditActiveEnd);
+
+      document.getElementById('editNewAudioFileInput').addEventListener('change', e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        editingNewAudioFile = f;
+        if (editingTempAudioUrl) URL.revokeObjectURL(editingTempAudioUrl);
+        editingTempAudioUrl = URL.createObjectURL(f);
+        editPlayer.src = editingTempAudioUrl;
+        showToast('🎵 Đã chọn file audio mới. Bấm Lưu thay đổi để tải lên Cloud.');
+      });
+
+      document.getElementById('editAddSentenceBtn').addEventListener('click', () => {
+        const last = editingSentences[editingSentences.length - 1];
+        const nextStart = last ? Number(last.end) || 0 : 0;
+        editingSentences.push({ text: '', start: nextStart, end: Number((nextStart + 3).toFixed(1)) });
+        editingActiveIdx = editingSentences.length - 1;
+        renderEditSegments();
+        const segList = document.getElementById('editSegmentList');
+        segList.scrollTop = segList.scrollHeight;
+      });
+
+      document.getElementById('toggleEditBulkBtn').addEventListener('click', () => {
+        const box = document.getElementById('editBulkBox');
+        if (!box.classList.contains('open')) {
+          document.getElementById('editBulkTextarea').value = editingSentences.map(s => s.text).join('\n');
+          box.classList.add('open');
+        } else {
+          box.classList.remove('open');
+        }
+      });
+      document.getElementById('cancelEditBulkBtn').addEventListener('click', () => {
+        document.getElementById('editBulkBox').classList.remove('open');
+      });
+      document.getElementById('applyEditBulkBtn').addEventListener('click', () => {
+        const lines = document.getElementById('editBulkTextarea').value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        if (!lines.length) { showToast('⚠️ Script không được để trống!'); return; }
+        const oldSegs = [...editingSentences];
+        editingSentences = lines.map((text, i) => ({
+          text,
+          start: oldSegs[i] ? oldSegs[i].start : (i > 0 && oldSegs[i - 1] ? oldSegs[i - 1].end : i * 3),
+          end: oldSegs[i] ? oldSegs[i].end : (i > 0 && oldSegs[i - 1] ? oldSegs[i - 1].end + 3 : (i + 1) * 3)
+        }));
+        if (editingActiveIdx >= editingSentences.length) editingActiveIdx = 0;
+        document.getElementById('editBulkBox').classList.remove('open');
+        renderEditSegments();
+        showToast(`✅ Đã cập nhật ${lines.length} câu vào danh sách.`);
+      });
+
+      document.getElementById('editAddGivenWordBtn').addEventListener('click', () => {
+        const inp = document.getElementById('editGivenWordInput');
+        inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(w => {
+          if (!editingGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) editingGivenWords.push(w);
+        });
+        inp.value = '';
+        renderEditGivenChips();
+      });
+      document.getElementById('editAutoScanWordsBtn').addEventListener('click', () => {
+        const fullText = editingSentences.map(s => s.text).join('\n');
+        const detected = autoDetectSpecialWords(fullText);
+        detected.forEach(w => {
+          if (!editingGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) editingGivenWords.push(w);
+        });
+        renderEditGivenChips();
+        showToast(`✨ Đã quét thêm từ cảm thán & tên riêng từ script.`);
+      });
+      document.getElementById('saveEditLessonBtn').addEventListener('click', saveEditedLesson);
 
       // Student Name sync
       const navName = document.getElementById('studentNameInput');
@@ -3004,6 +3465,11 @@
           const id = btn.dataset.close;
           document.getElementById(id).classList.remove('open');
           if (id === 'addAudioModal' && studioAudioEl) studioAudioEl.pause();
+          if (id === 'editLessonModal') {
+            clearTimeout(editSegStopTimeout);
+            const ep = document.getElementById('editAudioPlayer');
+            if (ep) ep.pause();
+          }
         });
       });
 
@@ -3111,11 +3577,17 @@
       // Global Keyboard Shortcuts
       document.addEventListener('keydown', e => {
         const addOpen = document.getElementById('addAudioModal').classList.contains('open');
+        const editOpen = document.getElementById('editLessonModal').classList.contains('open');
         const anyModalOpen = document.querySelector('.modal-backdrop.open');
 
         if (addOpen && studioMode === 'audio' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
           if (e.key === '[') { e.preventDefault(); setActiveStart(); }
           if (e.key === ']') { e.preventDefault(); setActiveEnd(); }
+          return;
+        }
+        if (editOpen && editingMode === 'audio' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          if (e.key === '[') { e.preventDefault(); setEditActiveStart(); }
+          if (e.key === ']') { e.preventDefault(); setEditActiveEnd(); }
           return;
         }
         if (anyModalOpen) return;
