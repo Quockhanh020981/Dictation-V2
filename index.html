@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Dictation Studio — Luyện Nghe Chép Chính Tả</title>
+  <title>IELTS Dictation Studio — Cloud Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -43,6 +45,24 @@
       min-height: 100vh;
     }
 
+    /* Setup Banner (only shown if Supabase keys aren't filled yet) */
+    .setup-banner {
+      background: linear-gradient(90deg, #b45309, #d97706);
+      color: #fff;
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+    .setup-banner.show { display: block; }
+    .setup-banner code {
+      background: rgba(0, 0, 0, 0.22);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
     /* Top Navbar */
     .navbar {
       background: var(--surface);
@@ -53,12 +73,12 @@
       padding: 12px 20px;
     }
     .navbar-inner {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .brand {
@@ -66,7 +86,7 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       color: var(--text);
       letter-spacing: -0.02em;
     }
@@ -83,16 +103,27 @@
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
     }
     .brand small {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.72rem;
       font-weight: 600;
       color: var(--text-muted);
-      letter-spacing: 0.02em;
     }
+    .cloud-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .cloud-dot.online { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+    .cloud-dot.offline { background: #f59e0b; }
+
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       flex-wrap: wrap;
     }
     .student-chip {
@@ -129,17 +160,23 @@
       font-weight: 600;
     }
 
+    /* Teacher-only visibility */
+    .teacher-only { display: none !important; }
+    body.teacher-mode .teacher-only { display: inline-flex !important; }
+    body.teacher-mode .teacher-only-block { display: block !important; }
+    .teacher-only-block { display: none !important; }
+
     /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       font-family: inherit;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.16s ease;
@@ -158,10 +195,12 @@
       box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
     }
     .btn-emerald:hover:not(:disabled) { background: #047857; transform: translateY(-1px); }
-    .btn-amber {
-      background: var(--amber);
+    .btn-violet {
+      background: var(--violet);
       color: #fff;
     }
+    .btn-violet:hover:not(:disabled) { background: #6d28d9; }
+    .btn-amber { background: var(--amber); color: #fff; }
     .btn-amber:hover:not(:disabled) { background: #b45309; }
     .btn-outline {
       background: var(--surface);
@@ -169,33 +208,20 @@
       border-color: var(--border-strong);
     }
     .btn-outline:hover:not(:disabled) { background: var(--surface-2); border-color: #94a3b8; }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-    }
-    .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
-    .btn-danger-soft {
-      background: var(--rose-soft);
-      color: var(--rose);
-      border-color: #fecdd3;
-    }
-    .btn-danger-soft:hover:not(:disabled) { background: #ffe4e6; }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
     .btn-lg { padding: 12px 20px; font-size: 0.94rem; }
 
     /* Main Layout */
     .container {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 22px auto;
       padding: 0 20px 60px;
       display: grid;
-      grid-template-columns: 300px 1fr;
+      grid-template-columns: 310px 1fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 960px) {
-      .container { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--surface);
@@ -204,7 +230,7 @@
       box-shadow: var(--shadow);
     }
     .card-header {
-      padding: 16px 20px;
+      padding: 15px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -212,7 +238,7 @@
       gap: 10px;
     }
     .card-title {
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -225,7 +251,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 430px;
+      max-height: 440px;
       overflow-y: auto;
       padding: 14px;
     }
@@ -248,7 +274,7 @@
       font-weight: 700;
       font-size: 0.88rem;
       margin-bottom: 5px;
-      padding-right: 22px;
+      padding-right: 48px;
     }
     .lesson-meta {
       display: flex;
@@ -258,6 +284,25 @@
       font-size: 0.74rem;
       color: var(--text-muted);
     }
+    .lesson-item-actions {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      display: flex;
+      gap: 3px;
+    }
+    .icon-mini-btn {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.86rem;
+      padding: 3px 5px;
+      border-radius: 6px;
+    }
+    .icon-mini-btn:hover { background: #e2e8f0; color: var(--text); }
+    .icon-mini-btn.danger:hover { color: var(--rose); background: var(--rose-soft); }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -273,20 +318,6 @@
     .badge-amber { background: var(--amber-soft); color: var(--amber); }
     .badge-rose { background: var(--rose-soft); color: var(--rose); }
     .badge-slate { background: #f1f5f9; color: #475569; }
-
-    .delete-lesson-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
-      font-size: 0.9rem;
-      padding: 2px 5px;
-      border-radius: 6px;
-    }
-    .delete-lesson-btn:hover { color: var(--rose); background: var(--rose-soft); }
 
     /* Sentence Navigator Grid */
     .sentence-grid {
@@ -322,11 +353,7 @@
       border-color: #6ee7b7;
       color: var(--emerald);
     }
-    .sent-dot.done.current {
-      background: var(--emerald);
-      color: #fff;
-      border-color: var(--emerald);
-    }
+    .sent-dot.done.current { background: var(--emerald); color: #fff; border-color: var(--emerald); }
     .sent-dot.revealed::after {
       content: '👁';
       position: absolute;
@@ -368,7 +395,7 @@
       transition: width 0.3s ease;
     }
 
-    /* Audio Control Bar */
+    /* Audio Panel */
     .audio-panel {
       background: linear-gradient(135deg, #0f172a, #1e293b);
       color: #fff;
@@ -440,6 +467,8 @@
       font-size: 0.78rem;
       color: #cbd5e1;
       margin-bottom: 5px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .listen-progress-label strong { color: #fff; }
     .listen-bar {
@@ -454,17 +483,8 @@
       border-radius: 999px;
       transition: width 0.25s ease;
     }
-    .lock-hint {
-      font-size: 0.78rem;
-      color: #fde68a;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .unlock-ready {
-      color: #6ee7b7;
-      font-weight: 600;
-    }
+    .lock-hint { font-size: 0.78rem; color: #fde68a; }
+    .unlock-ready { color: #6ee7b7; font-weight: 600; }
 
     /* Predefined Words Template Box */
     .template-box {
@@ -521,11 +541,7 @@
       font-weight: 700;
       font-size: 0.9rem;
     }
-    .tok-punct {
-      color: #64748b;
-      font-weight: 700;
-      margin-left: -3px;
-    }
+    .tok-punct { color: #64748b; font-weight: 700; margin-left: -3px; }
 
     /* Typing Input */
     .dictation-textarea {
@@ -555,14 +571,9 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .action-group {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-    }
+    .action-group { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 
-    /* Diff & Feedback Box */
+    /* Feedback Diff */
     .feedback-box {
       margin-top: 16px;
       border-radius: 12px;
@@ -580,42 +591,11 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .diff-words {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 1rem;
-      line-height: 1.7;
-    }
-    .w-ok {
-      background: var(--emerald-soft);
-      color: #065f46;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-    .w-given {
-      background: var(--violet-soft);
-      color: var(--violet);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-    .w-wrong {
-      background: var(--rose-soft);
-      color: var(--rose);
-      padding: 2px 7px;
-      border-radius: 6px;
-      text-decoration: line-through;
-    }
-    .w-miss {
-      background: var(--amber-soft);
-      color: #92400e;
-      border: 1px dashed #fbbf24;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
+    .diff-words { display: flex; flex-wrap: wrap; gap: 6px; font-size: 1rem; line-height: 1.7; }
+    .w-ok { background: var(--emerald-soft); color: #065f46; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .w-given { background: var(--violet-soft); color: var(--violet); padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+    .w-wrong { background: var(--rose-soft); color: var(--rose); padding: 2px 7px; border-radius: 6px; text-decoration: line-through; }
+    .w-miss { background: var(--amber-soft); color: #92400e; border: 1px dashed #fbbf24; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
 
     .answer-reveal-box {
       margin-top: 14px;
@@ -626,18 +606,8 @@
       display: none;
     }
     .answer-reveal-box.show { display: block; animation: fadeIn 0.2s ease; }
-    .answer-reveal-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #b45309;
-      text-transform: uppercase;
-      margin-bottom: 5px;
-    }
-    .answer-reveal-text {
-      font-size: 1.02rem;
-      font-weight: 600;
-      color: #1e293b;
-    }
+    .answer-reveal-title { font-size: 0.78rem; font-weight: 700; color: #b45309; text-transform: uppercase; margin-bottom: 5px; }
+    .answer-reveal-text { font-size: 1.02rem; font-weight: 600; color: #1e293b; }
 
     .shortcut-bar {
       margin-top: 16px;
@@ -685,7 +655,7 @@
       overflow: hidden;
       animation: popIn 0.18s ease;
     }
-    .modal-sm { max-width: 540px; }
+    .modal-sm { max-width: 500px; }
     .modal-result { max-width: 680px; }
     .modal-header {
       padding: 18px 22px;
@@ -695,7 +665,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .modal-header h3 { font-size: 1.08rem; font-weight: 800; }
+    .modal-header h3 { font-size: 1.06rem; font-weight: 800; }
     .modal-close {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -707,11 +677,7 @@
       color: var(--text-muted);
     }
     .modal-close:hover { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
-    .modal-body {
-      padding: 20px 22px;
-      overflow-y: auto;
-      flex: 1;
-    }
+    .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
     .modal-footer {
       padding: 14px 22px;
       border-top: 1px solid var(--border);
@@ -722,7 +688,7 @@
       flex-wrap: wrap;
     }
 
-    /* Tabs */
+    /* Tabs & Forms */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -743,14 +709,12 @@
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.15s ease;
     }
     .tab-btn.active {
       background: var(--surface);
       color: var(--primary);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
-
     .form-group { margin-bottom: 15px; }
     .form-label {
       display: flex;
@@ -760,8 +724,10 @@
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--text);
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .form-input, .form-textarea, .form-select {
+    .form-input, .form-textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border-strong);
@@ -771,18 +737,13 @@
       outline: none;
       background: #fff;
     }
-    .form-input:focus, .form-textarea:focus, .form-select:focus {
+    .form-input:focus, .form-textarea:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
 
-    /* Chips for Predefined Words */
     .chip-list {
       display: flex;
       flex-wrap: wrap;
@@ -806,15 +767,7 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
-    .chip button {
-      border: none;
-      background: transparent;
-      color: var(--violet);
-      cursor: pointer;
-      font-weight: 800;
-      font-size: 0.85rem;
-      line-height: 1;
-    }
+    .chip button { border: none; background: transparent; color: var(--violet); cursor: pointer; font-weight: 800; }
 
     /* Waveform Studio */
     .waveform-box {
@@ -824,14 +777,7 @@
       margin-bottom: 14px;
       color: #fff;
     }
-    #waveformCanvas {
-      width: 100%;
-      height: 110px;
-      display: block;
-      border-radius: 8px;
-      cursor: pointer;
-      background: #1e293b;
-    }
+    #waveformCanvas { width: 100%; height: 110px; display: block; border-radius: 8px; cursor: pointer; background: #1e293b; }
     .wave-controls {
       margin-top: 10px;
       display: flex;
@@ -841,14 +787,7 @@
       flex-wrap: wrap;
       font-size: 0.82rem;
     }
-    .segment-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 250px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
+    .segment-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; padding-right: 4px; }
     .segment-row {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -859,17 +798,8 @@
       gap: 10px;
       align-items: center;
     }
-    .segment-row.active-seg {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .seg-times {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
+    .segment-row.active-seg { border-color: var(--primary); background: var(--primary-soft); }
+    .seg-times { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .time-input {
       width: 72px;
       padding: 4px 6px;
@@ -880,7 +810,27 @@
       text-align: center;
     }
 
-    /* Result Certificate Card (Zalo Ready) */
+    /* Submissions Table */
+    .sub-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .sub-table th, .sub-table td {
+      text-align: left;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sub-table th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.77rem;
+      text-transform: uppercase;
+    }
+    .sub-table tr:hover td { background: #fafcff; }
+
+    /* Result Certificate Card */
     .result-card-preview {
       background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
       border: 2px solid #dbeafe;
@@ -898,18 +848,8 @@
       gap: 14px;
       flex-wrap: wrap;
     }
-    .result-banner-title {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: #bfdbfe;
-      font-weight: 700;
-    }
-    .result-banner h2 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-top: 3px;
-    }
+    .result-banner-title { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.09em; color: #bfdbfe; font-weight: 700; }
+    .result-banner h2 { font-size: 1.25rem; font-weight: 800; margin-top: 3px; }
     .result-student-row {
       padding: 14px 22px;
       background: #eff6ff;
@@ -920,12 +860,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .result-student-edit {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-    }
+    .result-student-edit { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
     .result-student-edit input {
       border: 1px solid #93c5fd;
       background: #fff;
@@ -945,76 +880,26 @@
       align-items: center;
     }
     @media (max-width: 580px) { .result-main-grid { grid-template-columns: 1fr; text-align: center; } }
-
-    .ring-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
+    .ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .ring-svg { width: 132px; height: 132px; transform: rotate(-90deg); }
     .ring-container { position: relative; width: 132px; height: 132px; }
-    .ring-label {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
+    .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .ring-pct { font-size: 1.75rem; font-weight: 800; color: var(--text); line-height: 1; }
     .ring-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
-    .rank-pill {
-      margin-top: 10px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .stat-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-    }
+    .rank-pill { margin-top: 10px; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
     .stat-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
     .stat-value { font-size: 1.05rem; font-weight: 800; margin-top: 2px; color: var(--text); }
     .stat-value.honest { color: var(--emerald); font-size: 0.92rem; }
     .stat-value.warn { color: var(--amber); font-size: 0.95rem; }
-
-    .result-sentences-section {
-      padding: 0 22px 18px;
-    }
-    .result-sent-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 8px;
-    }
-    .rs-pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .result-sentences-section { padding: 0 22px 18px; }
+    .result-sent-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .rs-pill { font-size: 0.76rem; font-weight: 700; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); background: #fff; display: inline-flex; align-items: center; gap: 5px; }
     .rs-pill.high { background: var(--emerald-soft); border-color: #a7f3d0; color: #065f46; }
     .rs-pill.mid { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
     .rs-pill.low { background: var(--rose-soft); border-color: #fecdd3; color: #9f1239; }
-
-    .result-note-box {
-      padding: 0 22px 20px;
-    }
+    .result-note-box { padding: 0 22px 20px; }
 
     /* Toast */
     .toast {
@@ -1041,6 +926,11 @@
 </head>
 <body>
 
+  <!-- Warning banner when Supabase is not configured yet -->
+  <div class="setup-banner" id="setupBanner">
+    ⚠️ Chưa dán khóa Supabase vào file <code>index.html</code> — Web đang chạy chế độ Demo cục bộ (bài thêm mới chưa đồng bộ cho học sinh). Hãy dán <code>SUPABASE_URL</code> và <code>SUPABASE_ANON_KEY</code> ở đầu thẻ <code>&lt;script&gt;</code>.
+  </div>
+
   <!-- Top Navbar -->
   <header class="navbar">
     <div class="navbar-inner">
@@ -1048,7 +938,10 @@
         <div class="brand-icon">🎧</div>
         <div>
           IELTS Dictation Studio
-          <small>Luyện nghe chép chính tả chuẩn IELTS</small>
+          <small>
+            <span class="cloud-dot" id="cloudDot"></span>
+            <span id="cloudStatusText">Đang kết nối...</span>
+          </small>
         </div>
       </div>
 
@@ -1061,7 +954,11 @@
           <span>⏱</span>
           <span id="timerDisplay">00:00</span>
         </div>
-        <button class="btn btn-primary" id="openAddModalBtn">＋ Thêm Audio</button>
+
+        <!-- Teacher Only Buttons -->
+        <button class="btn btn-violet btn-sm teacher-only" id="openSubmissionsBtn">📊 Bảng điểm</button>
+        <button class="btn btn-primary btn-sm teacher-only" id="openAddModalBtn">＋ Thêm Audio</button>
+        <button class="btn btn-outline btn-sm" id="teacherAuthBtn" title="Mở khóa chế độ giáo viên">🔐 Giáo viên</button>
       </div>
     </div>
   </header>
@@ -1073,7 +970,10 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">📚 Danh sách bài nghe</div>
-          <span class="badge badge-blue" id="lessonCountBadge">0 bài</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="badge badge-blue" id="lessonCountBadge">0 bài</span>
+            <button class="icon-mini-btn" id="refreshLessonsBtn" title="Tải lại danh sách từ Cloud">🔄</button>
+          </div>
         </div>
         <div class="lesson-list" id="lessonList"></div>
       </div>
@@ -1101,6 +1001,7 @@
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm teacher-only" id="copyLessonLinkBtn" title="Copy link bài này gửi thẳng cho học sinh">🔗 Copy link bài</button>
           <button class="btn btn-emerald btn-sm" id="openResultBtn">🏆 Xem kết quả</button>
           <button class="btn btn-outline btn-sm" id="resetLessonBtn" title="Làm lại từ đầu">↺ Làm lại</button>
         </div>
@@ -1147,7 +1048,7 @@
         <div class="template-box">
           <div class="template-header">
             <div class="template-title">🧩 Khung câu & Từ quy định hiện sẵn (từ cảm thán, tên riêng...)</div>
-            <button class="btn btn-outline btn-sm" id="editGivenWordsBtn">✏️ Chỉnh từ hiện sẵn</button>
+            <button class="btn btn-outline btn-sm teacher-only" id="editGivenWordsBtn">✏️ Chỉnh từ hiện sẵn</button>
           </div>
           <div class="template-tokens" id="templateTokens"></div>
         </div>
@@ -1202,17 +1103,17 @@
     </section>
   </main>
 
-  <!-- MODAL 1: Studio Thêm Audio -->
+  <!-- MODAL 1: Studio Thêm Audio (Cloud Upload + TTS) -->
   <div class="modal-backdrop" id="addAudioModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>🎙️ Studio Thêm Bài Nghe Mới</h3>
+        <h3>🎙️ Studio Thêm Bài Nghe Lên Cloud</h3>
         <button class="modal-close" data-close="addAudioModal">✕</button>
       </div>
       <div class="modal-body">
         <div class="tabs">
           <button class="tab-btn active" data-mode="tts">🤖 Thêm Script cho AI đọc</button>
-          <button class="tab-btn" data-mode="audio">🎵 Tải Audio & Cắt thủ công theo Script</button>
+          <button class="tab-btn" data-mode="audio">🎵 Tải Audio (.mp3) & Cắt thủ công</button>
         </div>
 
         <div class="form-row">
@@ -1221,8 +1122,8 @@
             <input type="text" class="form-input" id="newLessonTitle" placeholder="VD: IELTS Cam 18 - Test 1 Part 1" />
           </div>
           <div class="form-group">
-            <label class="form-label">Phân loại / Band</label>
-            <input type="text" class="form-input" id="newLessonTag" placeholder="VD: IELTS Part 1 • Custom" value="Custom Lesson" />
+            <label class="form-label">Phân loại / Lớp</label>
+            <input type="text" class="form-input" id="newLessonTag" placeholder="VD: IELTS 5.5 • Homework" value="IELTS Homework" />
           </div>
         </div>
 
@@ -1240,7 +1141,7 @@
         <!-- Mode Uploaded Audio + Manual Waveform Cut -->
         <div id="modeAudioPanel" style="display:none;">
           <div class="form-group">
-            <label class="form-label">1. Chọn file Audio (.mp3, .wav, .m4a, .ogg) *</label>
+            <label class="form-label">1. Chọn file Audio (.mp3, .wav, .m4a — khuyên dùng .mp3 dưới 20MB) *</label>
             <input type="file" class="form-input" id="audioFileInput" accept="audio/*" />
           </div>
 
@@ -1295,7 +1196,7 @@
 
       <div class="modal-footer">
         <button class="btn btn-outline" data-close="addAudioModal">Hủy</button>
-        <button class="btn btn-primary" id="saveNewLessonBtn">💾 Lưu & Bắt đầu luyện nghe</button>
+        <button class="btn btn-primary" id="saveNewLessonBtn">☁️ Lưu lên Cloud & Chia sẻ</button>
       </div>
     </div>
   </div>
@@ -1309,7 +1210,7 @@
       </div>
       <div class="modal-body">
         <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
-          Những từ trong danh sách này sẽ tự động hiển thị trên khung câu để học sinh không phải đoán tên riêng hoặc từ cảm thán (uhm, oh, er...).
+          Những từ này sẽ tự động hiển thị trên khung câu của tất cả học sinh khi làm bài này.
         </p>
         <div style="display:flex; gap:8px; margin-bottom:10px;">
           <input type="text" class="form-input" id="quickWordInput" placeholder="Thêm từ mới (vd: Cambridge, uhm)..." />
@@ -1324,7 +1225,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Màn Hình Kết Quả Hoàn Thành Bài (Zalo Ready) -->
+  <!-- MODAL 3: Màn Hình Kết Quả Hoàn Thành Bài (Zalo Ready + Cloud Sync) -->
   <div class="modal-backdrop" id="resultModal">
     <div class="modal modal-result">
       <div class="modal-header">
@@ -1397,18 +1298,75 @@
           </div>
 
           <div class="result-note-box">
-            <label class="form-label" style="font-size:0.78rem; color:var(--text-muted);">💬 Ghi chú học viên (hiện trên ảnh gửi Zalo):</label>
+            <label class="form-label" style="font-size:0.78rem; color:var(--text-muted);">💬 Ghi chú học viên (hiện trên ảnh gửi Zalo & gửi về giáo viên):</label>
             <input type="text" class="form-input" id="resStudentNote" placeholder="VD: Em đã hoàn thành bài, câu 3 nói hơi nhanh ạ!" />
           </div>
         </div>
       </div>
 
       <div class="modal-footer" style="justify-content:space-between;">
-        <button class="btn btn-outline" id="resRedoBtn">↺ Làm lại bài</button>
-        <div style="display:flex; gap:9px; flex-wrap:wrap;">
-          <button class="btn btn-outline" id="copyZaloTextBtn">📋 Sao chép kết quả (Text Zalo)</button>
-          <button class="btn btn-emerald" id="downloadPngBtn">🖼️ Tải ảnh kết quả (PNG) gửi Zalo</button>
+        <button class="btn btn-outline" id="resRedoBtn">↺ Làm lại</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="submitCloudScoreBtn">☁️ Nộp bài lên hệ thống</button>
+          <button class="btn btn-outline" id="copyZaloTextBtn">📋 Copy Text Zalo</button>
+          <button class="btn btn-emerald" id="downloadPngBtn">🖼️ Tải ảnh PNG</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Teacher Submissions Dashboard -->
+  <div class="modal-backdrop" id="submissionsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📊 Bảng Điểm Học Sinh Đã Nộp</h3>
+        <button class="modal-close" data-close="submissionsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:0.84rem; color:var(--text-muted);" id="submissionsCountLabel">Đang tải dữ liệu...</span>
+          <button class="btn btn-outline btn-sm" id="reloadSubmissionsBtn">🔄 Làm mới</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="sub-table">
+            <thead>
+              <tr>
+                <th>Học viên</th>
+                <th>Bài nghe</th>
+                <th>Chính xác</th>
+                <th>Thời gian</th>
+                <th>Lần nghe</th>
+                <th>Mở đáp án</th>
+                <th>Ghi chú</th>
+                <th>Thời điểm</th>
+              </tr>
+            </thead>
+            <tbody id="submissionsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="submissionsModal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Teacher PIN Unlock -->
+  <div class="modal-backdrop" id="teacherPinModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>🔐 Đăng nhập Chế độ Giáo viên</h3>
+        <button class="modal-close" data-close="teacherPinModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">
+          Nhập mã PIN giáo viên để thêm bài nghe lên Cloud, xóa bài, chỉnh từ hiện sẵn và xem bảng điểm học sinh.
+        </p>
+        <input type="password" class="form-input" id="teacherPinInput" placeholder="Nhập mã PIN giáo viên..." />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="teacherPinModal">Hủy</button>
+        <button class="btn btn-primary" id="confirmTeacherPinBtn">Mở khóa</button>
       </div>
     </div>
   </div>
@@ -1417,6 +1375,24 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // =========================================================
+    // ⚙️ CẤU HÌNH SUPABASE — BẠN CHỈ CẦN DÁN 2 DÒNG DƯỚI ĐÂY
+    // =========================================================
+    const SUPABASE_URL = 'https://rkrshqgjqytyaweboygc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_BJ0RtIhrJzjdZJaQvS3QpQ_uB832TJU';
+    const AUDIO_BUCKET = 'dictation-audio';
+    const TEACHER_PIN = '2026'; // Đổi mã PIN riêng của bạn tại đây
+
+    // Khởi tạo Supabase client nếu đã điền key
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith('https://') &&
+      SUPABASE_ANON_KEY.length > 20 &&
+      !SUPABASE_URL.includes('PASTE_YOUR');
+
+    const sb = (isSupabaseConfigured && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
     // =========================================================
     // 1. DEFAULT SAMPLE LESSONS & STATE
     // =========================================================
@@ -1428,6 +1404,8 @@
         title: 'IELTS Part 1: Student Accommodation',
         tag: 'IELTS Part 1 • Mẫu',
         mode: 'tts',
+        audio_url: null,
+        audio_path: null,
         givenWords: ['oh', 'uhm', 'Sarah', 'Miller', 'Cambridge', 'Greenfield'],
         sentences: [
           { text: 'Oh, good morning! Is this the Cambridge student accommodation office?' },
@@ -1442,6 +1420,8 @@
         title: 'IELTS Part 2: City History Museum Tour',
         tag: 'IELTS Part 2 • Mẫu',
         mode: 'tts',
+        audio_url: null,
+        audio_path: null,
         givenWords: ['well', 'oh', 'Victoria', 'Thames', 'London'],
         sentences: [
           { text: 'Well, welcome everyone to the Victoria History Museum here in central London.' },
@@ -1449,80 +1429,23 @@
           { text: 'Oh, photography is permitted in most rooms, as long as you turn off your camera flash.' },
           { text: 'Our first exhibition traces how trade along the River Thames shaped the modern city.' }
         ]
-      },
-      {
-        id: 'ielts-part4-microclimate',
-        title: 'IELTS Part 4: Urban Microclimates',
-        tag: 'IELTS Part 4 • Mẫu',
-        mode: 'tts',
-        givenWords: ['uhm', 'Melbourne', 'Professor', 'Carter'],
-        sentences: [
-          { text: 'In today’s lecture, we will examine how dense concrete buildings alter local urban temperatures.' },
-          { text: 'Uhm, recent research led by Professor Carter in Melbourne reveals a significant heat island effect.' },
-          { text: 'Expanding shaded parks and reflective rooftops can reduce summer street temperatures by three degrees.' }
-        ]
       }
     ];
 
-    const STORAGE_KEY_LESSONS = 'ielts_dictation_lessons_v2';
-    const STORAGE_KEY_PROGRESS = 'ielts_dictation_progress_v2';
-    const STORAGE_KEY_STUDENT = 'ielts_dictation_student_v2';
+    const STORAGE_KEY_LOCAL_LESSONS = 'ielts_dictation_local_lessons_v3';
+    const STORAGE_KEY_PROGRESS = 'ielts_dictation_progress_v3';
+    const STORAGE_KEY_STUDENT = 'ielts_dictation_student_v3';
+    const STORAGE_KEY_TEACHER = 'ielts_dictation_teacher_unlocked_v3';
 
-    // IndexedDB helper for storing uploaded audio blobs persistently
-    const AudioDB = {
-      dbName: 'IeltsDictationAudioDB',
-      storeName: 'audioFiles',
-      open() {
-        return new Promise((resolve, reject) => {
-          const req = indexedDB.open(this.dbName, 1);
-          req.onupgradeneeded = () => {
-            if (!req.result.objectStoreNames.contains(this.storeName)) {
-              req.result.createObjectStore(this.storeName);
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-      },
-      async put(id, blob) {
-        const db = await this.open();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(this.storeName, 'readwrite');
-          tx.objectStore(this.storeName).put(blob, id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      },
-      async get(id) {
-        const db = await this.open();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(this.storeName, 'readonly');
-          const req = tx.objectStore(this.storeName).get(id);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-      },
-      async del(id) {
-        const db = await this.open();
-        return new Promise((resolve, reject) => {
-          const tx = db.transaction(this.storeName, 'readwrite');
-          tx.objectStore(this.storeName).delete(id);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
-    };
-
-    // Runtime State
     let lessons = [];
-    let progressMap = {}; // { [lessonId]: { elapsedSec, completedAt, note, sentences: { [idx]: { listens, input, accuracy, correctWords, totalWords, done, revealed } } } }
+    let progressMap = {};
     let currentLessonId = null;
     let currentSentenceIdx = 0;
+    let isTeacherMode = false;
 
     // Playback state
     let isPlaying = false;
     let currentAudioObj = null;
-    let currentAudioUrl = null;
     let audioStopTimer = null;
     let ttsVoices = [];
 
@@ -1530,14 +1453,14 @@
     let timerInterval = null;
     let timerRunning = false;
 
-    // Modal Studio state
+    // Studio modal state
     let studioMode = 'tts';
     let studioGivenWords = ['uhm', 'oh'];
     let studioAudioFile = null;
     let studioAudioBuffer = null;
     let studioAudioEl = null;
     let studioAudioUrl = null;
-    let studioSegments = []; // [{ text, start, end }]
+    let studioSegments = [];
     let studioActiveSegIdx = 0;
     let studioAnimFrame = null;
     let studioSegStopTimeout = null;
@@ -1550,7 +1473,11 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2800);
+      el._t = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function formatTimeMMSS(sec) {
@@ -1575,7 +1502,6 @@
     }
 
     function tokenizeSentence(text) {
-      // Splits into tokens with leading/trailing punctuation preserved for display
       const raw = (text || '').trim().split(/\s+/).filter(Boolean);
       return raw.map(tok => {
         const m = tok.match(/^([^a-zA-Z0-9']*)([a-zA-Z0-9'’-]+)([^a-zA-Z0-9']*)$/);
@@ -1594,20 +1520,12 @@
 
     function autoDetectSpecialWords(text) {
       const found = new Set();
-      const lines = text.split(/\n+/);
-      lines.forEach(line => {
-        const sentences = line.split(/(?<=[.!?])\s+/);
-        sentences.forEach(sent => {
-          const tokens = tokenizeSentence(sent);
-          tokens.forEach((tok, idx) => {
+      text.split(/\n+/).forEach(line => {
+        line.split(/(?<=[.!?])\s+/).forEach(sent => {
+          tokenizeSentence(sent).forEach((tok, idx) => {
             if (!tok.norm) return;
-            if (FILLER_WORDS.includes(tok.norm)) {
-              found.add(tok.norm);
-            }
-            // Mid-sentence capitalized word (likely proper noun, exclude "I" and contractions starting with I')
-            if (idx > 0 && /^[A-Z][a-z]+/.test(tok.core) && tok.core !== 'I') {
-              found.add(tok.core);
-            }
+            if (FILLER_WORDS.includes(tok.norm)) found.add(tok.norm);
+            if (idx > 0 && /^[A-Z][a-z]+/.test(tok.core) && tok.core !== 'I') found.add(tok.core);
           });
         });
       });
@@ -1617,35 +1535,26 @@
     function smartSplitScript(rawText) {
       const cleaned = (rawText || '').trim();
       if (!cleaned) return [];
-      const lines = cleaned.split(/\n+/).map(l => l.trim()).filter(Boolean);
       const result = [];
-      lines.forEach(line => {
-        const parts = line.split(/(?<=[.!?])\s+/).map(p => p.trim()).filter(Boolean);
-        parts.forEach(p => result.push(p));
+      cleaned.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(line => {
+        line.split(/(?<=[.!?])\s+/).map(p => p.trim()).filter(Boolean).forEach(p => result.push(p));
       });
       return result;
     }
 
-    // Word-level LCS alignment for accurate dictation grading
     function compareDictation(targetText, userText, givenWords) {
       const targetToks = tokenizeSentence(targetText).filter(t => t.norm);
       const userToks = tokenizeSentence(userText).filter(t => t.norm);
-
-      const n = targetToks.length;
-      const m = userToks.length;
+      const n = targetToks.length, m = userToks.length;
       const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
 
       for (let i = 1; i <= n; i++) {
         for (let j = 1; j <= m; j++) {
-          if (targetToks[i - 1].norm === userToks[j - 1].norm) {
-            dp[i][j] = dp[i - 1][j - 1] + 1;
-          } else {
-            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
-          }
+          if (targetToks[i - 1].norm === userToks[j - 1].norm) dp[i][j] = dp[i - 1][j - 1] + 1;
+          else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
         }
       }
 
-      // Backtrack
       const ops = [];
       let i = n, j = m;
       while (i > 0 || j > 0) {
@@ -1655,7 +1564,6 @@
           i--; j--;
         } else if (i > 0 && (j === 0 || dp[i - 1][j] >= dp[i][j - 1])) {
           const given = isGivenWord(targetToks[i - 1].norm, givenWords);
-          // Predefined given words are auto-credited if user skips them, or shown clearly
           ops.push({ type: given ? 'given' : 'miss', text: targetToks[i - 1].core });
           i--;
         } else {
@@ -1667,44 +1575,89 @@
 
       const totalGradable = targetToks.length;
       let correctCount = 0;
-      ops.forEach(op => {
-        if (op.type === 'ok' || op.type === 'given') correctCount++;
-      });
+      ops.forEach(op => { if (op.type === 'ok' || op.type === 'given') correctCount++; });
       const extraWrong = ops.filter(op => op.type === 'wrong').length;
-      // Slight penalty if extra hallucinated words were typed
       const denom = Math.max(1, totalGradable + Math.floor(extraWrong * 0.5));
       const accuracy = Math.min(100, Math.round((correctCount / denom) * 100));
 
-      return {
-        ops,
-        correctWords: correctCount,
-        totalWords: totalGradable,
-        accuracy
-      };
+      return { ops, correctWords: correctCount, totalWords: totalGradable, accuracy };
     }
 
     // =========================================================
-    // 3. STORAGE & LESSON MANAGEMENT
+    // 3. TEACHER MODE & CLOUD DATA SYNC (SUPABASE)
     // =========================================================
-    function loadState() {
-      try {
-        const savedLessons = JSON.parse(localStorage.getItem(STORAGE_KEY_LESSONS));
-        lessons = Array.isArray(savedLessons) && savedLessons.length > 0 ? savedLessons : JSON.parse(JSON.stringify(DEFAULT_LESSONS));
-      } catch {
+    function setTeacherMode(enabled) {
+      isTeacherMode = !!enabled;
+      document.body.classList.toggle('teacher-mode', isTeacherMode);
+      const btn = document.getElementById('teacherAuthBtn');
+      if (isTeacherMode) {
+        btn.textContent = '🔓 Thoát GV';
+        btn.className = 'btn btn-emerald btn-sm';
+        sessionStorage.setItem(STORAGE_KEY_TEACHER, '1');
+      } else {
+        btn.textContent = '🔐 Giáo viên';
+        btn.className = 'btn btn-outline btn-sm';
+        sessionStorage.removeItem(STORAGE_KEY_TEACHER);
+      }
+      renderSidebar();
+    }
+
+    function updateCloudBadge(online, text) {
+      const dot = document.getElementById('cloudDot');
+      const label = document.getElementById('cloudStatusText');
+      dot.className = 'cloud-dot ' + (online ? 'online' : 'offline');
+      label.textContent = text;
+    }
+
+    async function fetchLessonsFromCloud() {
+      if (!sb) {
+        document.getElementById('setupBanner').classList.add('show');
+        updateCloudBadge(false, 'Chế độ Demo cục bộ');
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCAL_LESSONS));
+          lessons = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+        } catch {
+          lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+        }
+        return;
+      }
+
+      updateCloudBadge(true, 'Đang đồng bộ Supabase...');
+      const { data, error } = await sb
+        .from('lessons')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Supabase fetch error:', error);
+        updateCloudBadge(false, 'Lỗi kết nối Supabase');
+        showToast('❌ Không tải được danh sách bài từ Supabase: ' + error.message);
         lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+        return;
       }
-      try {
-        progressMap = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS)) || {};
-      } catch {
-        progressMap = {};
+
+      updateCloudBadge(true, 'Cloud Supabase • Đã kết nối');
+      if (!data || data.length === 0) {
+        // Seed initial sample lessons if DB is completely empty
+        lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+      } else {
+        lessons = data.map(row => ({
+          id: row.id,
+          title: row.title,
+          tag: row.tag || 'IELTS Dictation',
+          mode: row.mode || 'tts',
+          audio_url: row.audio_url || null,
+          audio_path: row.audio_path || null,
+          givenWords: Array.isArray(row.given_words) ? row.given_words : [],
+          sentences: Array.isArray(row.sentences) ? row.sentences : []
+        }));
       }
-      const savedName = localStorage.getItem(STORAGE_KEY_STUDENT) || '';
-      document.getElementById('studentNameInput').value = savedName;
-      currentLessonId = lessons[0].id;
     }
 
-    function saveLessons() {
-      localStorage.setItem(STORAGE_KEY_LESSONS, JSON.stringify(lessons));
+    function loadLocalProgress() {
+      try { progressMap = JSON.parse(localStorage.getItem(STORAGE_KEY_PROGRESS)) || {}; }
+      catch { progressMap = {}; }
+      document.getElementById('studentNameInput').value = localStorage.getItem(STORAGE_KEY_STUDENT) || '';
     }
 
     function saveProgress() {
@@ -1717,7 +1670,7 @@
 
     function getLessonProgress(lessonId) {
       if (!progressMap[lessonId]) {
-        progressMap[lessonId] = { elapsedSec: 0, completedAt: null, note: '', sentences: {} };
+        progressMap[lessonId] = { elapsedSec: 0, completedAt: null, note: '', submitted: false, sentences: {} };
       }
       return progressMap[lessonId];
     }
@@ -1768,9 +1721,8 @@
         opt.textContent = `${v.name.replace(/Microsoft |Google /g, '')} (${v.lang})`;
         select.appendChild(opt);
       });
-      if (prev && select.options[prev]) {
-        select.value = prev;
-      } else {
+      if (prev && select.options[prev]) select.value = prev;
+      else {
         const ukIdx = ttsVoices.findIndex(v => /en-GB/i.test(v.lang));
         if (ukIdx >= 0) select.value = ukIdx;
       }
@@ -1781,21 +1733,13 @@
       speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    async function prepareLessonAudio(lesson) {
+    function prepareLessonAudio(lesson) {
       stopPlayback();
-      if (currentAudioUrl) {
-        URL.revokeObjectURL(currentAudioUrl);
-        currentAudioUrl = null;
-      }
       currentAudioObj = null;
-      if (lesson.mode === 'audio') {
-        const blob = await AudioDB.get(lesson.id);
-        if (blob) {
-          currentAudioUrl = URL.createObjectURL(blob);
-          currentAudioObj = new Audio(currentAudioUrl);
-        } else {
-          showToast('⚠️ Không tìm thấy file audio trong trình duyệt, sẽ tự chuyển sang giọng AI đọc.');
-        }
+      if (lesson && lesson.mode === 'audio' && lesson.audio_url) {
+        currentAudioObj = new Audio(lesson.audio_url);
+        currentAudioObj.crossOrigin = 'anonymous';
+        currentAudioObj.preload = 'auto';
       }
     }
 
@@ -1803,9 +1747,7 @@
       isPlaying = false;
       clearTimeout(audioStopTimer);
       if ('speechSynthesis' in window) speechSynthesis.cancel();
-      if (currentAudioObj) {
-        currentAudioObj.pause();
-      }
+      if (currentAudioObj) currentAudioObj.pause();
       updatePlayBtnUI();
     }
 
@@ -1836,20 +1778,17 @@
     }
 
     function playCurrentSentence() {
-      if (isPlaying) {
-        stopPlayback();
-        return;
-      }
+      if (isPlaying) { stopPlayback(); return; }
       startTimer();
       const lesson = getCurrentLesson();
-      const sent = lesson.sentences[currentSentenceIdx];
+      const sent = lesson && lesson.sentences[currentSentenceIdx];
       if (!sent) return;
 
       const rate = parseFloat(document.getElementById('playbackRateSelect').value) || 1;
       isPlaying = true;
       updatePlayBtnUI();
 
-      // Uploaded Audio segment playback
+      // Cloud Audio playback
       if (lesson.mode === 'audio' && currentAudioObj) {
         const start = Math.max(0, Number(sent.start) || 0);
         const end = Number(sent.end) > start ? Number(sent.end) : (currentAudioObj.duration || start + 4);
@@ -1866,12 +1805,12 @@
           }, Math.max(250, durMs));
         }).catch(() => {
           stopPlayback();
-          showToast('Không phát được audio, hãy bấm lại.');
+          showToast('⏳ Audio đang tải từ Cloud, vui lòng bấm nghe lại sau 1 giây.');
         });
         return;
       }
 
-      // AI TTS Playback
+      // AI TTS playback
       if (!('speechSynthesis' in window)) {
         stopPlayback();
         showToast('Trình duyệt không hỗ trợ Web Speech API.');
@@ -1896,10 +1835,7 @@
           incrementListenCount();
         }
       };
-      utter.onerror = () => {
-        isPlaying = false;
-        updatePlayBtnUI();
-      };
+      utter.onerror = () => { isPlaying = false; updatePlayBtnUI(); };
       speechSynthesis.speak(utter);
     }
 
@@ -1922,16 +1858,26 @@
           <div class="lesson-item-title">${escapeHtml(lesson.title)}</div>
           <div class="lesson-meta">
             <span class="badge ${lesson.mode === 'audio' ? 'badge-violet' : 'badge-blue'}">
-              ${lesson.mode === 'audio' ? '🎵 Audio' : '🤖 AI'}
+              ${lesson.mode === 'audio' ? '🎵 Audio Cloud' : '🤖 AI Voice'}
             </span>
             <span class="badge ${doneCount === total && total > 0 ? 'badge-emerald' : 'badge-slate'}">
               ${doneCount}/${total} câu
             </span>
             <span>${escapeHtml(lesson.tag || '')}</span>
           </div>
-          ${lessons.length > 1 ? `<button class="delete-lesson-btn" title="Xóa bài nghe" data-del="${lesson.id}">✕</button>` : ''}
+          ${isTeacherMode ? `
+            <div class="lesson-item-actions">
+              <button class="icon-mini-btn" title="Copy link bài này gửi học sinh" data-copy="${lesson.id}">🔗</button>
+              <button class="icon-mini-btn danger" title="Xóa bài nghe khỏi Cloud" data-del="${lesson.id}">✕</button>
+            </div>
+          ` : ''}
         `;
         item.addEventListener('click', (e) => {
+          if (e.target.dataset.copy) {
+            e.stopPropagation();
+            copyDirectLessonLink(e.target.dataset.copy);
+            return;
+          }
           if (e.target.dataset.del) {
             e.stopPropagation();
             deleteLesson(e.target.dataset.del);
@@ -1943,9 +1889,19 @@
       });
     }
 
+    function copyDirectLessonLink(lessonId) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('admin');
+      url.searchParams.set('lesson', lessonId);
+      navigator.clipboard.writeText(url.toString()).then(() => {
+        showToast('🔗 Đã copy link bài tập! Dán vào nhóm Zalo cho học sinh làm ngay.');
+      });
+    }
+
     function renderSentenceGrid() {
       const lesson = getCurrentLesson();
       const grid = document.getElementById('sentenceGrid');
+      if (!lesson) { grid.innerHTML = ''; return; }
       const lp = getLessonProgress(lesson.id);
       document.getElementById('sentCounterBadge').textContent = `Câu ${currentSentenceIdx + 1} / ${lesson.sentences.length}`;
 
@@ -1966,6 +1922,7 @@
 
     function renderListenGate() {
       const lesson = getCurrentLesson();
+      if (!lesson) return;
       const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
       const count = sp.listens || 0;
 
@@ -1975,7 +1932,6 @@
       const statusEl = document.getElementById('listenStatusText');
       const revealBtn = document.getElementById('revealAnswerBtn');
 
-      // STRICT RULE: Hide "Hiện đáp án" completely unless count >= 10
       if (count >= 10) {
         statusEl.className = 'lock-hint unlock-ready';
         statusEl.textContent = '🔓 Đã đủ 10 lần nghe — Có thể xem đáp án';
@@ -1989,13 +1945,12 @@
 
     function renderTemplateTokens() {
       const lesson = getCurrentLesson();
-      const sent = lesson.sentences[currentSentenceIdx];
       const container = document.getElementById('templateTokens');
       container.innerHTML = '';
-      if (!sent) return;
+      if (!lesson || !lesson.sentences[currentSentenceIdx]) return;
 
-      const tokens = tokenizeSentence(sent.text);
-      tokens.forEach((tok) => {
+      const sent = lesson.sentences[currentSentenceIdx];
+      tokenizeSentence(sent.text).forEach(tok => {
         if (!tok.norm) {
           const p = document.createElement('span');
           p.className = 'tok-punct';
@@ -2033,6 +1988,7 @@
 
     function renderWorkspace() {
       const lesson = getCurrentLesson();
+      if (!lesson) return;
       const lp = getLessonProgress(lesson.id);
       const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
 
@@ -2046,8 +2002,8 @@
 
       const srcBadge = document.getElementById('sourceTypeBadge');
       const voiceSel = document.getElementById('ttsVoiceSelect');
-      if (lesson.mode === 'audio' && currentAudioObj) {
-        srcBadge.textContent = '🎵 Audio File (Đã cắt)';
+      if (lesson.mode === 'audio' && lesson.audio_url) {
+        srcBadge.textContent = '🎵 Audio Cloud';
         voiceSel.style.display = 'none';
       } else {
         srcBadge.textContent = '🤖 AI Voice';
@@ -2058,7 +2014,6 @@
       document.getElementById('prevSentenceBtn').disabled = currentSentenceIdx === 0;
       document.getElementById('nextSentenceBtn').textContent = currentSentenceIdx === total - 1 ? 'Hoàn thành 🏆' : 'Câu tiếp →';
 
-      // Feedback & revealed answer display
       const fbBox = document.getElementById('feedbackBox');
       if (sp.done && sp.input) {
         const res = compareDictation(lesson.sentences[currentSentenceIdx].text, sp.input, lesson.givenWords);
@@ -2095,65 +2050,60 @@
       container.innerHTML = '';
       res.ops.forEach(op => {
         const span = document.createElement('span');
-        if (op.type === 'ok') {
-          span.className = 'w-ok';
-          span.textContent = op.text;
-        } else if (op.type === 'given') {
-          span.className = 'w-given';
-          span.textContent = op.text;
-          span.title = 'Từ quy định hiện sẵn';
-        } else if (op.type === 'wrong') {
-          span.className = 'w-wrong';
-          span.textContent = op.text;
-          span.title = 'Từ gõ sai hoặc dư';
-        } else {
-          span.className = 'w-miss';
-          span.textContent = '___';
-          span.title = 'Còn thiếu từ ở vị trí này (nghe lại để điền)';
-        }
+        if (op.type === 'ok') { span.className = 'w-ok'; span.textContent = op.text; }
+        else if (op.type === 'given') { span.className = 'w-given'; span.textContent = op.text; }
+        else if (op.type === 'wrong') { span.className = 'w-wrong'; span.textContent = op.text; }
+        else { span.className = 'w-miss'; span.textContent = '___'; }
         container.appendChild(span);
       });
-
       fbBox.classList.add('show');
     }
 
     // =========================================================
-    // 7. USER INTERACTIONS (CHECK, REVEAL, NAVIGATE)
+    // 7. USER INTERACTIONS
     // =========================================================
-    async function selectLesson(id) {
+    function selectLesson(id) {
       stopPlayback();
       stopTimer();
       currentLessonId = id;
       currentSentenceIdx = 0;
       const lesson = getCurrentLesson();
-      await prepareLessonAudio(lesson);
+      prepareLessonAudio(lesson);
       renderWorkspace();
     }
 
     async function deleteLesson(id) {
-      if (!confirm('Bạn có chắc muốn xóa bài nghe này không?')) return;
-      lessons = lessons.filter(l => l.id !== id);
-      delete progressMap[id];
-      await AudioDB.del(id);
-      saveLessons();
-      saveProgress();
-      if (currentLessonId === id) {
-        await selectLesson(lessons[0].id);
+      const target = lessons.find(l => l.id === id);
+      if (!target) return;
+      if (!confirm(`Xóa vĩnh viễn bài "${target.title}" khỏi hệ thống?`)) return;
+
+      if (sb) {
+        const { error } = await sb.from('lessons').delete().eq('id', id);
+        if (error) {
+          showToast('❌ Không xóa được trên Supabase: ' + error.message);
+          return;
+        }
+        if (target.audio_path) {
+          await sb.storage.from(AUDIO_BUCKET).remove([target.audio_path]);
+        }
       } else {
-        renderSidebar();
+        localStorage.setItem(STORAGE_KEY_LOCAL_LESSONS, JSON.stringify(lessons.filter(l => l.id !== id)));
       }
-      showToast('🗑️ Đã xóa bài nghe.');
+
+      lessons = lessons.filter(l => l.id !== id);
+      if (!lessons.length) lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+      if (currentLessonId === id) selectLesson(lessons[0].id);
+      else renderSidebar();
+      showToast('🗑️ Đã xóa bài nghe khỏi Cloud.');
     }
 
     function goToSentence(idx) {
       const lesson = getCurrentLesson();
-      if (idx < 0 || idx >= lesson.sentences.length) return;
+      if (!lesson || idx < 0 || idx >= lesson.sentences.length) return;
       stopPlayback();
-      // Save current draft
       const sp = getSentenceProgress(lesson.id, currentSentenceIdx);
       sp.input = document.getElementById('dictationInput').value;
       saveProgress();
-
       currentSentenceIdx = idx;
       renderWorkspace();
       document.getElementById('dictationInput').focus();
@@ -2177,12 +2127,9 @@
       sp.totalWords = res.totalWords;
       sp.done = true;
 
-      // Check if entire lesson is now completed
       const lp = getLessonProgress(lesson.id);
       const allDone = lesson.sentences.every((_, i) => lp.sentences[i] && lp.sentences[i].done);
-      if (allDone && !lp.completedAt) {
-        lp.completedAt = new Date().toISOString();
-      }
+      if (allDone && !lp.completedAt) lp.completedAt = new Date().toISOString();
       saveProgress();
       renderWorkspace();
       renderDiffBox(res);
@@ -2213,7 +2160,7 @@
       stopPlayback();
       stopTimer();
       const lesson = getCurrentLesson();
-      progressMap[lesson.id] = { elapsedSec: 0, completedAt: null, note: '', sentences: {} };
+      progressMap[lesson.id] = { elapsedSec: 0, completedAt: null, note: '', submitted: false, sentences: {} };
       saveProgress();
       currentSentenceIdx = 0;
       renderWorkspace();
@@ -2221,16 +2168,12 @@
     }
 
     // =========================================================
-    // 8. RESULT SCREEN & ZALO EXPORT (PNG + TEXT)
+    // 8. RESULT SCREEN, CLOUD SCORE SUBMIT & ZALO EXPORT
     // =========================================================
     function computeLessonStats(lesson) {
       const lp = getLessonProgress(lesson.id);
       const totalSentences = lesson.sentences.length;
-      let completedCount = 0;
-      let totalListens = 0;
-      let revealedCount = 0;
-      let sumCorrectWords = 0;
-      let sumTotalWords = 0;
+      let completedCount = 0, totalListens = 0, revealedCount = 0, sumCorrectWords = 0, sumTotalWords = 0;
       const details = [];
 
       lesson.sentences.forEach((sent, idx) => {
@@ -2262,14 +2205,16 @@
       });
 
       return {
+        lessonId: lesson.id,
         lessonTitle: lesson.title,
-        sourceLabel: lesson.mode === 'audio' ? '🎵 Audio File' : '🤖 AI Voice',
+        sourceLabel: lesson.mode === 'audio' ? '🎵 Audio Cloud' : '🤖 AI Voice',
         studentName: document.getElementById('studentNameInput').value.trim() || 'Học viên',
         dateStr,
         completedCount,
         totalSentences,
         overallAccuracy,
         rank,
+        elapsedSec: lp.elapsedSec || 0,
         elapsedStr: formatTimeMMSS(lp.elapsedSec || 0),
         totalListens,
         revealedCount,
@@ -2292,7 +2237,6 @@
       document.getElementById('resStudentNameInput').value = document.getElementById('studentNameInput').value;
       document.getElementById('resStudentNote').value = st.note;
 
-      // Accuracy Ring
       const circumference = 2 * Math.PI * 50;
       const offset = circumference * (1 - st.overallAccuracy / 100);
       const circle = document.getElementById('resRingCircle');
@@ -2328,7 +2272,90 @@
         pillsWrap.appendChild(pill);
       });
 
+      const subBtn = document.getElementById('submitCloudScoreBtn');
+      subBtn.style.display = sb ? 'inline-flex' : 'none';
       document.getElementById('resultModal').classList.add('open');
+    }
+
+    async function submitScoreToCloud() {
+      if (!sb) {
+        showToast('Chưa kết nối Supabase để nộp điểm lên hệ thống.');
+        return;
+      }
+      const studentName = document.getElementById('resStudentNameInput').value.trim();
+      if (!studentName) {
+        showToast('⚠️ Vui lòng nhập Tên học viên trước khi nộp bài!');
+        document.getElementById('resStudentNameInput').focus();
+        return;
+      }
+      const lesson = getCurrentLesson();
+      const st = computeLessonStats(lesson);
+      const btn = document.getElementById('submitCloudScoreBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang gửi...';
+
+      const { error } = await sb.from('submissions').insert([{
+        lesson_id: st.lessonId,
+        lesson_title: st.lessonTitle,
+        student_name: studentName,
+        accuracy: st.overallAccuracy,
+        correct_words: st.sumCorrectWords,
+        total_words: st.sumTotalWords,
+        elapsed_sec: st.elapsedSec,
+        total_listens: st.totalListens,
+        revealed_count: st.revealedCount,
+        note: st.note
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = '☁️ Nộp bài lên hệ thống';
+      if (error) {
+        showToast('❌ Lỗi khi nộp bài: ' + error.message);
+      } else {
+        showToast('✅ Đã nộp kết quả thành công lên bảng điểm giáo viên!');
+      }
+    }
+
+    async function loadSubmissionsDashboard() {
+      const tbody = document.getElementById('submissionsTbody');
+      const countLbl = document.getElementById('submissionsCountLabel');
+      if (!sb) {
+        countLbl.textContent = 'Chưa cấu hình Supabase.';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Hãy dán SUPABASE_URL và SUPABASE_ANON_KEY vào index.html để dùng bảng điểm Cloud.</td></tr>';
+        return;
+      }
+      countLbl.textContent = '⏳ Đang tải danh sách bài nộp...';
+      const { data, error } = await sb
+        .from('submissions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (error) {
+        countLbl.textContent = 'Lỗi tải dữ liệu: ' + error.message;
+        return;
+      }
+      countLbl.textContent = `Hiển thị ${data.length} lượt nộp bài gần nhất`;
+      if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">Chưa có học sinh nào nộp bài.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(r => {
+        const dt = new Date(r.created_at).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' });
+        const accCls = r.accuracy >= 90 ? 'badge-emerald' : r.accuracy >= 70 ? 'badge-amber' : 'badge-rose';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.student_name)}</strong></td>
+            <td>${escapeHtml(r.lesson_title)}</td>
+            <td><span class="badge ${accCls}">${r.accuracy}% (${r.correct_words}/${r.total_words})</span></td>
+            <td>${formatTimeMMSS(r.elapsed_sec)}</td>
+            <td>🎧 ${r.total_listens}</td>
+            <td>${r.revealed_count === 0 ? '<span class="badge badge-emerald">0 (Tự lực)</span>' : `<span class="badge badge-amber">${r.revealed_count} câu</span>`}</td>
+            <td style="max-width:180px;">${escapeHtml(r.note || '—')}</td>
+            <td style="color:var(--text-muted); white-space:nowrap;">${dt}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function copyZaloText() {
@@ -2337,7 +2364,6 @@
       const revLine = st.revealedCount === 0
         ? '✅ Mở đáp án: 0 câu (Tự lực 100%)'
         : `👁 Mở đáp án: ${st.revealedCount}/${st.totalSentences} câu`;
-
       const sentSummary = st.details
         .map(d => `C${d.index}: ${d.done ? d.accuracy + '%' : '--'}(🎧${d.listens}${d.revealed ? '👁' : ''})`)
         .join(' | ');
@@ -2358,16 +2384,12 @@
 
       navigator.clipboard.writeText(lines.join('\n')).then(() => {
         showToast('📋 Đã sao chép kết quả! Dán thẳng vào nhóm Zalo nhé.');
-      }).catch(() => {
-        showToast('Không sao chép tự động được, hãy chụp màn hình phiếu kết quả.');
-      });
+      }).catch(() => showToast('Hãy chụp màn hình phiếu kết quả để gửi Zalo.'));
     }
 
     function downloadResultPng() {
       const lesson = getCurrentLesson();
       const st = computeLessonStats(lesson);
-
-      // Draw crisp 2x resolution report card via Canvas
       const W = 900;
       const rowsNeeded = Math.ceil(st.details.length / 4);
       const noteHeight = st.note.trim() ? 70 : 0;
@@ -2379,11 +2401,8 @@
       const ctx = canvas.getContext('2d');
       ctx.scale(2, 2);
 
-      // Background
       ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(0, 0, W, H);
-
-      // Main Card
       roundRect(ctx, 24, 24, W - 48, H - 48, 22);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
@@ -2391,7 +2410,6 @@
       ctx.strokeStyle = '#dbeafe';
       ctx.stroke();
 
-      // Header Banner
       ctx.save();
       roundRectTop(ctx, 24, 24, W - 48, 118, 22);
       const grad = ctx.createLinearGradient(24, 24, W - 24, 142);
@@ -2405,7 +2423,6 @@
       ctx.fillStyle = '#bfdbfe';
       ctx.font = '700 13px Inter, sans-serif';
       ctx.fillText('IELTS DICTATION STUDIO • PHIẾU KẾT QUẢ LUYỆN NGHE', 52, 62);
-
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 24px Inter, sans-serif';
       ctx.fillText(truncateText(ctx, st.lessonTitle, 560), 52, 98);
@@ -2419,7 +2436,6 @@
       ctx.fillText(`Hoàn thành ${st.completedCount}/${st.totalSentences} câu`, W - 52, 100);
       ctx.textAlign = 'left';
 
-      // Student strip
       ctx.fillStyle = '#eff6ff';
       ctx.fillRect(26, 142, W - 52, 54);
       ctx.fillStyle = '#1e293b';
@@ -2431,7 +2447,6 @@
       ctx.fillText(st.sourceLabel, W - 52, 175);
       ctx.textAlign = 'left';
 
-      // Accuracy Ring
       const cx = 148, cy = 300, r = 64;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -2454,7 +2469,6 @@
       ctx.font = '600 13px Inter, sans-serif';
       ctx.fillText('CHÍNH XÁC', cx, cy + 28);
 
-      // Rank pill
       roundRect(ctx, cx - 76, cy + 82, 152, 34, 17);
       ctx.fillStyle = st.rank.bg;
       ctx.fill();
@@ -2463,7 +2477,6 @@
       ctx.fillText(st.rank.label, cx, cy + 104);
       ctx.textAlign = 'left';
 
-      // 4 Stat boxes
       const boxes = [
         { label: '⏱ Tổng thời gian', val: st.elapsedStr, color: '#0f172a' },
         { label: '🎧 Tổng số lần nghe', val: `${st.totalListens} lần`, color: '#0f172a' },
@@ -2476,17 +2489,14 @@
       ];
 
       boxes.forEach((b, idx) => {
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
-        const bx = 264 + col * 298;
-        const by = 228 + row * 94;
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const bx = 264 + col * 298, by = 228 + row * 94;
         roundRect(ctx, bx, by, 282, 80, 14);
         ctx.fillStyle = '#f8fafc';
         ctx.fill();
         ctx.lineWidth = 1;
         ctx.strokeStyle = '#e2e8f0';
         ctx.stroke();
-
         ctx.fillStyle = '#64748b';
         ctx.font = '600 13px Inter, sans-serif';
         ctx.fillText(b.label, bx + 16, by + 30);
@@ -2495,35 +2505,27 @@
         ctx.fillText(b.val, bx + 16, by + 60);
       });
 
-      // Sentence breakdown
       let sy = 445;
       ctx.fillStyle = '#64748b';
       ctx.font = '700 13px Inter, sans-serif';
       ctx.fillText('CHI TIẾT TỪNG CÂU (ĐỘ CHÍNH XÁC & SỐ LẦN NGHE)', 52, sy);
       sy += 16;
 
-      const pillW = 190;
-      const pillGap = 12;
+      const pillW = 190, pillGap = 12;
       st.details.forEach((d, idx) => {
-        const col = idx % 4;
-        const row = Math.floor(idx / 4);
-        const px = 52 + col * (pillW + pillGap);
-        const py = sy + row * 42;
-
+        const col = idx % 4, row = Math.floor(idx / 4);
+        const px = 52 + col * (pillW + pillGap), py = sy + row * 42;
         roundRect(ctx, px, py, pillW, 34, 9);
         ctx.fillStyle = !d.done ? '#f8fafc' : d.accuracy >= 90 ? '#ecfdf5' : d.accuracy >= 70 ? '#fffbeb' : '#fff1f2';
         ctx.fill();
         ctx.lineWidth = 1;
         ctx.strokeStyle = !d.done ? '#e2e8f0' : d.accuracy >= 90 ? '#a7f3d0' : d.accuracy >= 70 ? '#fde68a' : '#fecdd3';
         ctx.stroke();
-
         ctx.fillStyle = !d.done ? '#64748b' : d.accuracy >= 90 ? '#065f46' : d.accuracy >= 70 ? '#92400e' : '#9f1239';
         ctx.font = '700 13px Inter, sans-serif';
-        const txt = `Câu ${d.index}: ${d.done ? d.accuracy + '%' : '--'}  🎧${d.listens}${d.revealed ? ' 👁' : ''}`;
-        ctx.fillText(txt, px + 12, py + 22);
+        ctx.fillText(`Câu ${d.index}: ${d.done ? d.accuracy + '%' : '--'}  🎧${d.listens}${d.revealed ? ' 👁' : ''}`, px + 12, py + 22);
       });
 
-      // Student Note
       if (st.note.trim()) {
         const ny = sy + rowsNeeded * 42 + 16;
         roundRect(ctx, 52, ny, W - 104, 48, 12);
@@ -2536,7 +2538,6 @@
         ctx.fillText(truncateText(ctx, `💬 Ghi chú: ${st.note.trim()}`, W - 134), 68, ny + 30);
       }
 
-      // Download
       const link = document.createElement('a');
       const safeName = (st.studentName || 'hoc-vien').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       link.download = `ket-qua-ielts-dictation-${safeName}.png`;
@@ -2554,7 +2555,6 @@
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
     }
-
     function roundRectTop(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -2564,7 +2564,6 @@
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
     }
-
     function truncateText(ctx, text, maxW) {
       if (ctx.measureText(text).width <= maxW) return text;
       let t = text;
@@ -2572,12 +2571,8 @@
       return t + '...';
     }
 
-    function escapeHtml(str) {
-      return (str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
     // =========================================================
-    // 9. STUDIO MODAL (ADD AI TTS OR UPLOADED AUDIO + WAVEFORM)
+    // 9. STUDIO MODAL (UPLOAD AUDIO TO SUPABASE STORAGE)
     // =========================================================
     function openAddAudioModal() {
       stopPlayback();
@@ -2591,7 +2586,7 @@
       if (studioAudioUrl) { URL.revokeObjectURL(studioAudioUrl); studioAudioUrl = null; }
 
       document.getElementById('newLessonTitle').value = '';
-      document.getElementById('newLessonTag').value = 'Custom Lesson';
+      document.getElementById('newLessonTag').value = 'IELTS Homework';
       document.getElementById('ttsScriptInput').value = '';
       document.getElementById('audioScriptInput').value = '';
       document.getElementById('audioFileInput').value = '';
@@ -2619,7 +2614,7 @@
       studioGivenWords.forEach((w, idx) => {
         const chip = document.createElement('span');
         chip.className = 'chip';
-        chip.innerHTML = `${escapeHtml(w)} <button type="button" data-idx="${idx}">×</button>`;
+        chip.innerHTML = `${escapeHtml(w)} <button type="button">×</button>`;
         chip.querySelector('button').onclick = () => {
           studioGivenWords.splice(idx, 1);
           renderModalGivenChips();
@@ -2646,12 +2641,9 @@
         document.getElementById('waveformSection').style.display = 'block';
         drawWaveform();
         updateWaveTimeLabel();
-        showToast('✅ Đã tải audio! Giờ hãy dán script và bấm Tạo danh sách câu.');
-
-        if (studioSegments.length > 0) {
-          distributeSegmentsEvenly();
-        }
-      } catch (err) {
+        showToast('✅ Đã tải audio! Giờ dán script và bấm Tạo danh sách câu.');
+        if (studioSegments.length > 0) distributeSegmentsEvenly();
+      } catch {
         showToast('❌ Không giải mã được file audio này. Hãy thử file .mp3 hoặc .wav.');
       }
     }
@@ -2660,14 +2652,12 @@
       const canvas = document.getElementById('waveformCanvas');
       if (!canvas || !studioAudioBuffer) return;
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
+      const W = canvas.width, H = canvas.height;
       const dur = studioAudioBuffer.duration || 1;
 
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(0, 0, W, H);
 
-      // Highlight active segment
       const seg = studioSegments[studioActiveSegIdx];
       if (seg) {
         const sx = (seg.start / dur) * W;
@@ -2680,7 +2670,6 @@
         ctx.fillRect(ex - 2, 0, 2, H);
       }
 
-      // Draw waveform bars
       const data = studioAudioBuffer.getChannelData(0);
       const step = Math.ceil(data.length / W);
       const amp = H / 2;
@@ -2696,7 +2685,6 @@
         ctx.fillRect(i, amp - h / 2, 1.5, h);
       }
 
-      // Playhead
       if (studioAudioEl) {
         const px = (studioAudioEl.currentTime / dur) * W;
         ctx.fillStyle = '#f59e0b';
@@ -2713,9 +2701,7 @@
     function loopWaveAnim() {
       drawWaveform();
       updateWaveTimeLabel();
-      if (studioAudioEl && !studioAudioEl.paused) {
-        studioAnimFrame = requestAnimationFrame(loopWaveAnim);
-      }
+      if (studioAudioEl && !studioAudioEl.paused) studioAnimFrame = requestAnimationFrame(loopWaveAnim);
     }
 
     function distributeSegmentsEvenly() {
@@ -2724,8 +2710,7 @@
       const totalChars = studioSegments.reduce((acc, s) => acc + Math.max(5, s.text.length), 0);
       let cursor = 0;
       studioSegments.forEach((s, idx) => {
-        const weight = Math.max(5, s.text.length) / totalChars;
-        const len = dur * weight;
+        const len = dur * (Math.max(5, s.text.length) / totalChars);
         s.start = Number(cursor.toFixed(1));
         cursor = idx === studioSegments.length - 1 ? dur : cursor + len;
         s.end = Number(cursor.toFixed(1));
@@ -2753,33 +2738,28 @@
               <input type="number" step="0.1" min="0" class="time-input" value="${seg.end}" data-field="end" />
             </div>
           </div>
-          <div style="display:flex; flex-direction:column; gap:5px;">
-            <button type="button" class="btn btn-outline btn-sm" data-play="${idx}">▶ Nghe</button>
-          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-play="${idx}">▶ Nghe</button>
         `;
-
         row.addEventListener('click', () => {
           studioActiveSegIdx = idx;
           renderStudioSegments();
           drawWaveform();
         });
-
-        row.querySelector('[data-field="text"]').addEventListener('input', (e) => { seg.text = e.target.value; });
-        row.querySelector('[data-field="start"]').addEventListener('change', (e) => {
+        row.querySelector('[data-field="text"]').addEventListener('input', e => { seg.text = e.target.value; });
+        row.querySelector('[data-field="start"]').addEventListener('change', e => {
           seg.start = Math.max(0, parseFloat(e.target.value) || 0);
           drawWaveform();
         });
-        row.querySelector('[data-field="end"]').addEventListener('change', (e) => {
+        row.querySelector('[data-field="end"]').addEventListener('change', e => {
           seg.end = Math.max(seg.start + 0.2, parseFloat(e.target.value) || seg.start + 1);
           drawWaveform();
         });
-        row.querySelector('[data-play]').addEventListener('click', (e) => {
+        row.querySelector('[data-play]').addEventListener('click', e => {
           e.stopPropagation();
           studioActiveSegIdx = idx;
           renderStudioSegments();
           playStudioSegment(idx);
         });
-
         list.appendChild(row);
       });
     }
@@ -2791,44 +2771,33 @@
       studioAudioEl.currentTime = seg.start;
       studioAudioEl.play();
       loopWaveAnim();
-      const durMs = Math.max(200, (seg.end - seg.start) * 1000);
       studioSegStopTimeout = setTimeout(() => {
         if (studioAudioEl) studioAudioEl.pause();
         drawWaveform();
-      }, durMs);
+      }, Math.max(200, (seg.end - seg.start) * 1000));
     }
 
     async function saveNewLesson() {
       const title = document.getElementById('newLessonTitle').value.trim();
-      const tag = document.getElementById('newLessonTag').value.trim() || 'Custom Lesson';
-      if (!title) {
-        showToast('⚠️ Vui lòng nhập tên bài nghe!');
-        return;
-      }
+      const tag = document.getElementById('newLessonTag').value.trim() || 'IELTS Homework';
+      if (!title) { showToast('⚠️ Vui lòng nhập tên bài nghe!'); return; }
 
-      const id = 'custom-' + Date.now();
+      const saveBtn = document.getElementById('saveNewLessonBtn');
+      const id = 'lesson-' + Date.now();
       let sentences = [];
+      let audioUrl = null;
+      let audioPath = null;
 
       if (studioMode === 'tts') {
         const raw = document.getElementById('ttsScriptInput').value.trim();
         const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
-        if (!lines.length) {
-          showToast('⚠️ Vui lòng nhập script bài nghe!');
-          return;
-        }
+        if (!lines.length) { showToast('⚠️ Vui lòng nhập script bài nghe!'); return; }
         sentences = lines.map(text => ({ text }));
       } else {
-        if (!studioAudioFile) {
-          showToast('⚠️ Vui lòng chọn file Audio!');
-          return;
-        }
+        if (!studioAudioFile) { showToast('⚠️ Vui lòng chọn file Audio!'); return; }
         if (!studioSegments.length) {
-          const raw = document.getElementById('audioScriptInput').value.trim();
-          const lines = smartSplitScript(raw);
-          if (!lines.length) {
-            showToast('⚠️ Vui lòng nhập script và tạo danh sách câu!');
-            return;
-          }
+          const lines = smartSplitScript(document.getElementById('audioScriptInput').value);
+          if (!lines.length) { showToast('⚠️ Vui lòng nhập script và tạo danh sách câu!'); return; }
           studioSegments = lines.map(text => ({ text, start: 0, end: 2 }));
           distributeSegmentsEvenly();
         }
@@ -2837,29 +2806,85 @@
           start: Number(s.start) || 0,
           end: Number(s.end) || (Number(s.start) + 2)
         }));
-        await AudioDB.put(id, studioAudioFile);
       }
 
-      const newLesson = {
-        id,
-        title,
-        tag,
-        mode: studioMode,
-        givenWords: [...new Set(studioGivenWords)],
-        sentences
-      };
+      saveBtn.disabled = true;
+      saveBtn.textContent = '⏳ Đang tải lên Cloud...';
 
-      lessons.unshift(newLesson);
-      saveLessons();
-      if (studioAudioEl) studioAudioEl.pause();
-      document.getElementById('addAudioModal').classList.remove('open');
-      await selectLesson(id);
-      showToast('🎉 Đã thêm bài nghe mới thành công!');
+      try {
+        if (sb) {
+          // 1. Upload audio file to Supabase Storage if mode === 'audio'
+          if (studioMode === 'audio' && studioAudioFile) {
+            const ext = (studioAudioFile.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '');
+            audioPath = `${id}.${ext}`;
+            const { error: upErr } = await sb.storage
+              .from(AUDIO_BUCKET)
+              .upload(audioPath, studioAudioFile, { cacheControl: '3600', upsert: false });
+            if (upErr) throw new Error('Lỗi upload Audio: ' + upErr.message);
+
+            const { data: pubData } = sb.storage.from(AUDIO_BUCKET).getPublicUrl(audioPath);
+            audioUrl = pubData.publicUrl;
+          }
+
+          // 2. Insert row into lessons table
+          const { error: dbErr } = await sb.from('lessons').insert([{
+            id,
+            title,
+            tag,
+            mode: studioMode,
+            audio_url: audioUrl,
+            audio_path: audioPath,
+            given_words: [...new Set(studioGivenWords)],
+            sentences
+          }]);
+          if (dbErr) throw new Error('Lỗi lưu bài nghe: ' + dbErr.message);
+        } else {
+          // Demo local fallback
+          if (studioMode === 'audio' && studioAudioUrl) audioUrl = studioAudioUrl;
+        }
+
+        const newLesson = {
+          id,
+          title,
+          tag,
+          mode: studioMode,
+          audio_url: audioUrl,
+          audio_path: audioPath,
+          givenWords: [...new Set(studioGivenWords)],
+          sentences
+        };
+
+        lessons.unshift(newLesson);
+        if (!sb) localStorage.setItem(STORAGE_KEY_LOCAL_LESSONS, JSON.stringify(lessons));
+
+        if (studioAudioEl) studioAudioEl.pause();
+        document.getElementById('addAudioModal').classList.remove('open');
+        selectLesson(id);
+        showToast(sb ? '☁️ Đã đăng bài lên Cloud! Học sinh mở link là thấy ngay.' : '💾 Đã lưu bài ở chế độ Demo cục bộ.');
+      } catch (err) {
+        console.error(err);
+        showToast('❌ ' + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '☁️ Lưu lên Cloud & Chia sẻ';
+      }
     }
 
     // =========================================================
-    // 10. QUICK EDIT GIVEN WORDS MODAL
+    // 10. QUICK EDIT GIVEN WORDS (SYNC TO SUPABASE)
     // =========================================================
+    async function syncGivenWordsToCloud(lesson) {
+      if (sb) {
+        const { error } = await sb
+          .from('lessons')
+          .update({ given_words: lesson.givenWords })
+          .eq('id', lesson.id);
+        if (error) showToast('⚠️ Không đồng bộ được từ hiện sẵn lên Cloud.');
+      } else {
+        localStorage.setItem(STORAGE_KEY_LOCAL_LESSONS, JSON.stringify(lessons));
+      }
+    }
+
     function openQuickWordsModal() {
       renderQuickWordsChips();
       document.getElementById('editWordsModal').classList.add('open');
@@ -2873,57 +2898,99 @@
         const chip = document.createElement('span');
         chip.className = 'chip';
         chip.innerHTML = `${escapeHtml(w)} <button type="button">×</button>`;
-        chip.querySelector('button').onclick = () => {
+        chip.querySelector('button').onclick = async () => {
           lesson.givenWords.splice(idx, 1);
-          saveLessons();
           renderQuickWordsChips();
           renderTemplateTokens();
+          await syncGivenWordsToCloud(lesson);
         };
         wrap.appendChild(chip);
       });
     }
 
     // =========================================================
-    // 11. EVENT LISTENERS & INITIALIZATION
+    // 11. EVENT LISTENERS & BOOT
     // =========================================================
     function initEvents() {
+      // Teacher Auth
+      document.getElementById('teacherAuthBtn').addEventListener('click', () => {
+        if (isTeacherMode) {
+          setTeacherMode(false);
+          showToast('🔒 Đã chuyển về giao diện học sinh.');
+        } else {
+          document.getElementById('teacherPinInput').value = '';
+          document.getElementById('teacherPinModal').classList.add('open');
+          setTimeout(() => document.getElementById('teacherPinInput').focus(), 80);
+        }
+      });
+
+      function tryUnlockTeacher() {
+        const pin = document.getElementById('teacherPinInput').value.trim();
+        if (pin === TEACHER_PIN) {
+          setTeacherMode(true);
+          document.getElementById('teacherPinModal').classList.remove('open');
+          showToast('🔓 Đã mở khóa Chế độ Giáo viên!');
+        } else {
+          showToast('❌ Mã PIN không đúng!');
+        }
+      }
+      document.getElementById('confirmTeacherPinBtn').addEventListener('click', tryUnlockTeacher);
+      document.getElementById('teacherPinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') tryUnlockTeacher();
+      });
+
+      // Refresh lessons from Cloud
+      document.getElementById('refreshLessonsBtn').addEventListener('click', async () => {
+        await fetchLessonsFromCloud();
+        if (!lessons.some(l => l.id === currentLessonId) && lessons.length) currentLessonId = lessons[0].id;
+        prepareLessonAudio(getCurrentLesson());
+        renderWorkspace();
+        showToast('🔄 Đã cập nhật danh sách bài mới nhất.');
+      });
+
+      // Submissions dashboard
+      document.getElementById('openSubmissionsBtn').addEventListener('click', () => {
+        document.getElementById('submissionsModal').classList.add('open');
+        loadSubmissionsDashboard();
+      });
+      document.getElementById('reloadSubmissionsBtn').addEventListener('click', loadSubmissionsDashboard);
+
+      // Copy direct lesson link
+      document.getElementById('copyLessonLinkBtn').addEventListener('click', () => {
+        if (currentLessonId) copyDirectLessonLink(currentLessonId);
+      });
+
       // Student Name sync
       const navName = document.getElementById('studentNameInput');
       const resName = document.getElementById('resStudentNameInput');
-      navName.addEventListener('input', () => {
-        localStorage.setItem(STORAGE_KEY_STUDENT, navName.value);
-      });
+      navName.addEventListener('input', () => localStorage.setItem(STORAGE_KEY_STUDENT, navName.value));
       resName.addEventListener('input', () => {
         navName.value = resName.value;
         localStorage.setItem(STORAGE_KEY_STUDENT, resName.value);
       });
-
-      document.getElementById('resStudentNote').addEventListener('input', (e) => {
+      document.getElementById('resStudentNote').addEventListener('input', e => {
         const lp = getLessonProgress(currentLessonId);
         lp.note = e.target.value;
         saveProgress();
       });
 
-      // Main buttons
+      // Main workspace controls
       document.getElementById('playSentenceBtn').addEventListener('click', playCurrentSentence);
       document.getElementById('checkBtn').addEventListener('click', checkCurrentAnswer);
       document.getElementById('revealAnswerBtn').addEventListener('click', revealCurrentAnswer);
       document.getElementById('prevSentenceBtn').addEventListener('click', () => goToSentence(currentSentenceIdx - 1));
       document.getElementById('nextSentenceBtn').addEventListener('click', () => {
         const lesson = getCurrentLesson();
-        if (currentSentenceIdx === lesson.sentences.length - 1) {
-          openResultModal();
-        } else {
-          goToSentence(currentSentenceIdx + 1);
-        }
+        if (currentSentenceIdx === lesson.sentences.length - 1) openResultModal();
+        else goToSentence(currentSentenceIdx + 1);
       });
-
       document.getElementById('resetLessonBtn').addEventListener('click', resetCurrentLesson);
       document.getElementById('openResultBtn').addEventListener('click', openResultModal);
       document.getElementById('openAddModalBtn').addEventListener('click', openAddAudioModal);
       document.getElementById('editGivenWordsBtn').addEventListener('click', openQuickWordsModal);
 
-      // Result modal buttons
+      // Result modal controls
+      document.getElementById('submitCloudScoreBtn').addEventListener('click', submitScoreToCloud);
       document.getElementById('copyZaloTextBtn').addEventListener('click', copyZaloText);
       document.getElementById('downloadPngBtn').addEventListener('click', downloadResultPng);
       document.getElementById('resRedoBtn').addEventListener('click', () => {
@@ -2940,41 +3007,30 @@
         });
       });
 
-      // Studio tabs
+      // Studio events
       document.querySelectorAll('#addAudioModal .tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchStudioTab(btn.dataset.mode));
       });
-
       document.getElementById('autoSplitTtsBtn').addEventListener('click', () => {
         const ta = document.getElementById('ttsScriptInput');
         const parts = smartSplitScript(ta.value);
         ta.value = parts.join('\n');
         showToast(`✂️ Đã tách thành ${parts.length} câu.`);
       });
-
-      document.getElementById('audioFileInput').addEventListener('change', (e) => {
-        handleAudioFileUpload(e.target.files[0]);
-      });
-
+      document.getElementById('audioFileInput').addEventListener('change', e => handleAudioFileUpload(e.target.files[0]));
       document.getElementById('syncScriptToCutsBtn').addEventListener('click', () => {
         const parts = smartSplitScript(document.getElementById('audioScriptInput').value);
-        if (!parts.length) {
-          showToast('⚠️ Hãy dán script trước!');
-          return;
-        }
+        if (!parts.length) { showToast('⚠️ Hãy dán script trước!'); return; }
         studioSegments = parts.map(text => ({ text, start: 0, end: 2 }));
         studioActiveSegIdx = 0;
         distributeSegmentsEvenly();
         showToast(`⚡ Đã chia ${parts.length} câu theo thời lượng audio.`);
       });
-
       document.getElementById('evenDistributeBtn').addEventListener('click', () => {
         distributeSegmentsEvenly();
         showToast('📐 Đã chia đều mốc thời gian theo độ dài câu.');
       });
-
-      // Waveform canvas seeking
-      document.getElementById('waveformCanvas').addEventListener('click', (e) => {
+      document.getElementById('waveformCanvas').addEventListener('click', e => {
         if (!studioAudioEl || !studioAudioBuffer) return;
         const rect = e.target.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -2982,21 +3038,12 @@
         drawWaveform();
         updateWaveTimeLabel();
       });
-
       document.getElementById('wavePlayPauseBtn').addEventListener('click', () => {
         if (!studioAudioEl) return;
-        if (studioAudioEl.paused) {
-          studioAudioEl.play();
-          loopWaveAnim();
-        } else {
-          studioAudioEl.pause();
-          drawWaveform();
-        }
+        if (studioAudioEl.paused) { studioAudioEl.play(); loopWaveAnim(); }
+        else { studioAudioEl.pause(); drawWaveform(); }
       });
-
-      document.getElementById('wavePlaySegBtn').addEventListener('click', () => {
-        playStudioSegment(studioActiveSegIdx);
-      });
+      document.getElementById('wavePlaySegBtn').addEventListener('click', () => playStudioSegment(studioActiveSegIdx));
 
       function setActiveStart() {
         if (!studioAudioEl || !studioSegments[studioActiveSegIdx]) return;
@@ -3016,97 +3063,69 @@
       document.getElementById('setStartKeyBtn').addEventListener('click', setActiveStart);
       document.getElementById('setEndKeyBtn').addEventListener('click', setActiveEnd);
 
-      // Studio Given Words
       document.getElementById('addGivenWordChipBtn').addEventListener('click', () => {
         const inp = document.getElementById('newGivenWordInput');
-        const words = inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
-        words.forEach(w => {
-          if (!studioGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
-            studioGivenWords.push(w);
-          }
+        inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(w => {
+          if (!studioGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) studioGivenWords.push(w);
         });
         inp.value = '';
         renderModalGivenChips();
       });
-
       document.getElementById('autoScanWordsBtn').addEventListener('click', () => {
         const srcText = studioMode === 'tts'
           ? document.getElementById('ttsScriptInput').value
           : document.getElementById('audioScriptInput').value;
         const detected = autoDetectSpecialWords(srcText);
         detected.forEach(w => {
-          if (!studioGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
-            studioGivenWords.push(w);
-          }
+          if (!studioGivenWords.some(x => normalizeWord(x) === normalizeWord(w))) studioGivenWords.push(w);
         });
         renderModalGivenChips();
         showToast(`✨ Đã quét được ${detected.length} từ cảm thán & tên riêng.`);
       });
-
       document.getElementById('saveNewLessonBtn').addEventListener('click', saveNewLesson);
 
       // Quick Edit Given Words
-      document.getElementById('quickAddWordBtn').addEventListener('click', () => {
+      document.getElementById('quickAddWordBtn').addEventListener('click', async () => {
         const inp = document.getElementById('quickWordInput');
         const lesson = getCurrentLesson();
-        const words = inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
-        words.forEach(w => {
-          if (!lesson.givenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
-            lesson.givenWords.push(w);
-          }
+        inp.value.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(w => {
+          if (!lesson.givenWords.some(x => normalizeWord(x) === normalizeWord(w))) lesson.givenWords.push(w);
         });
         inp.value = '';
-        saveLessons();
         renderQuickWordsChips();
         renderTemplateTokens();
+        await syncGivenWordsToCloud(lesson);
       });
-
-      document.getElementById('quickAutoScanBtn').addEventListener('click', () => {
+      document.getElementById('quickAutoScanBtn').addEventListener('click', async () => {
         const lesson = getCurrentLesson();
-        const fullText = lesson.sentences.map(s => s.text).join('\n');
-        const detected = autoDetectSpecialWords(fullText);
+        const detected = autoDetectSpecialWords(lesson.sentences.map(s => s.text).join('\n'));
         detected.forEach(w => {
-          if (!lesson.givenWords.some(x => normalizeWord(x) === normalizeWord(w))) {
-            lesson.givenWords.push(w);
-          }
+          if (!lesson.givenWords.some(x => normalizeWord(x) === normalizeWord(w))) lesson.givenWords.push(w);
         });
-        saveLessons();
         renderQuickWordsChips();
         renderTemplateTokens();
-        showToast(`✨ Đã thêm từ tên riêng & cảm thán từ bài học.`);
+        await syncGivenWordsToCloud(lesson);
+        showToast('✨ Đã cập nhật từ hiện sẵn lên Cloud.');
       });
 
       // Global Keyboard Shortcuts
-      document.addEventListener('keydown', (e) => {
-        const addModalOpen = document.getElementById('addAudioModal').classList.contains('open');
-        const resultModalOpen = document.getElementById('resultModal').classList.contains('open');
-        const wordsModalOpen = document.getElementById('editWordsModal').classList.contains('open');
+      document.addEventListener('keydown', e => {
+        const addOpen = document.getElementById('addAudioModal').classList.contains('open');
+        const anyModalOpen = document.querySelector('.modal-backdrop.open');
 
-        // Waveform cutting shortcuts inside Add Audio Modal
-        if (addModalOpen && studioMode === 'audio' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        if (addOpen && studioMode === 'audio' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
           if (e.key === '[') { e.preventDefault(); setActiveStart(); }
           if (e.key === ']') { e.preventDefault(); setActiveEnd(); }
           return;
         }
-        if (addModalOpen || resultModalOpen || wordsModalOpen) return;
+        if (anyModalOpen) return;
 
-        // Ctrl alone replays audio
-        if (e.key === 'Control' && !e.repeat) {
-          playCurrentSentence();
-        }
-        // Alt + ArrowRight -> Next sentence
-        if (e.altKey && e.key === 'ArrowRight') {
-          e.preventDefault();
-          goToSentence(currentSentenceIdx + 1);
-        }
-        if (e.altKey && e.key === 'ArrowLeft') {
-          e.preventDefault();
-          goToSentence(currentSentenceIdx - 1);
-        }
+        if (e.key === 'Control' && !e.repeat) playCurrentSentence();
+        if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); goToSentence(currentSentenceIdx + 1); }
+        if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); goToSentence(currentSentenceIdx - 1); }
       });
 
-      // Enter in textarea -> Check answer
-      document.getElementById('dictationInput').addEventListener('keydown', (e) => {
+      document.getElementById('dictationInput').addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
           checkCurrentAnswer();
@@ -3116,9 +3135,25 @@
 
     // Boot
     (async function boot() {
-      loadState();
+      loadLocalProgress();
       initEvents();
-      await prepareLessonAudio(getCurrentLesson());
+
+      // Check URL params (?admin=2026 and ?lesson=...)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === TEACHER_PIN || sessionStorage.getItem(STORAGE_KEY_TEACHER) === '1') {
+        setTeacherMode(true);
+      }
+
+      await fetchLessonsFromCloud();
+
+      const requestedLesson = params.get('lesson');
+      if (requestedLesson && lessons.some(l => l.id === requestedLesson)) {
+        currentLessonId = requestedLesson;
+      } else if (lessons.length) {
+        currentLessonId = lessons[0].id;
+      }
+
+      prepareLessonAudio(getCurrentLesson());
       renderWorkspace();
     })();
   </script>
